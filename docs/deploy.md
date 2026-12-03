@@ -19,7 +19,8 @@ on the instance's EBS disk.
 ## 1. Launch the instance (AWS console)
 
 1. **EC2 → Launch instance.** Name it `papertrail`.
-2. **Image:** Ubuntu Server 24.04 LTS (x86_64).
+2. **Image:** **Ubuntu Server 24.04 LTS** (x86_64). Not Amazon Linux: the script uses Ubuntu's `apt`, and Amazon
+   Linux has neither `git` installed nor Tesseract in its standard packages.
 3. **Type:** `t3.small` (2 GB). It is on the free-plan list for accounts opened after 15 July 2025. `t3.micro` (1 GB)
    works too; the script adds a swap file.
 4. **Key pair:** create one and download the `.pem` file.
@@ -30,9 +31,18 @@ on the instance's EBS disk.
 
 ## 2. Install
 
+From WSL (or macOS/Linux), keep the key in your home folder with owner-only permissions; on WSL, permissions set on
+a file under `/mnt/c` don't stick, and SSH refuses the key.
+
 ```bash
-ssh -i papertrail.pem ubuntu@<elastic-ip>
-git clone https://github.com/<you>/papertrail.git && cd papertrail
+mkdir -p ~/.ssh && cp /mnt/c/Users/<you>/Downloads/papertrail.pem ~/.ssh/ && chmod 400 ~/.ssh/papertrail.pem
+ssh -i ~/.ssh/papertrail.pem ubuntu@<elastic-ip>
+```
+
+The user is `ubuntu`. Then, on the server:
+
+```bash
+git clone https://github.com/SnehilK3372/papertrail.git && cd papertrail
 sudo bash deploy/ec2-setup.sh
 ```
 
@@ -74,3 +84,12 @@ reads fall back to the built-in reader and the routing slip says so. Cached read
 
 The same app ships as an image: `docker compose up --build -d` serves it on port 8000, with `./var` mounted as the
 persistent data folder. Put Caddy or a load balancer in front for HTTPS.
+
+## SSH errors
+
+| Error | Cause and fix |
+| --- | --- |
+| `Permission denied (publickey,gssapi-keyex,gssapi-with-mic)` | The instance is Amazon Linux (its user is `ec2-user`). Relaunch it as Ubuntu |
+| `Permission denied (publickey)` | Wrong user or wrong key. The user is `ubuntu`; the key must be the key pair named on the instance |
+| `UNPROTECTED PRIVATE KEY FILE` | Key readable by others. Copy it to `~/.ssh` and `chmod 400` it |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | A new instance took over the address. `ssh-keygen -R <elastic-ip>`, then connect again |
