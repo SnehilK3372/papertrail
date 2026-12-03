@@ -1,0 +1,45 @@
+{
+  "id": "S05_brightclean_sep",
+  "group": "seed",
+  "file": "data/seed_history/S05_brightclean_sep.pdf",
+  "vendor_id": "V003",
+  "scenario": "history",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "BrightClean Facility Services Pvt. Ltd.",
+    "vendor_gstin": "29AADCB7612H1ZO",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "INV/26-27/0071",
+    "invoice_date": "2026-09-30",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-0930",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": "Sep 2026",
+    "subtotal": "100000.00",
+    "cgst": "9000.00",
+    "sgst": "9000.00",
+    "igst": null,
+    "total": "118000.00",
+    "bank_account_number": "4611290087",
+    "bank_ifsc": "KKBK0008061",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Housekeeping services - Kestrel HQ",
+        "hsn_sac": "9985",
+        "quantity": "1",
+        "unit_price": "100000.00",
+        "amount": "100000.00",
+        "tax_rate_pct": "18",
+        "service_period": "Sep 2026"
+      }
+    ]
+  },
+  "expected": {
+    "decision": "APPROVED",
+    "po": "PO-2026-0930"
+  },
+  "human": null
+}

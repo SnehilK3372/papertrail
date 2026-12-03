@@ -1,0 +1,198 @@
+{
+  "seed": [
+    {
+      "id": "S01_apex_aug",
+      "file": "data/seed_history/S01_apex_aug.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-1031"
+      },
+      "human": null
+    },
+    {
+      "id": "S02_nimbus_aug",
+      "file": "data/seed_history/S02_nimbus_aug.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-1022"
+      },
+      "human": null
+    },
+    {
+      "id": "S03_lakshmi_sep",
+      "file": "data/seed_history/S03_lakshmi_sep.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-1069"
+      },
+      "human": null
+    },
+    {
+      "id": "S04_brightclean_aug",
+      "file": "data/seed_history/S04_brightclean_aug.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-0930"
+      },
+      "human": null
+    },
+    {
+      "id": "S05_brightclean_sep",
+      "file": "data/seed_history/S05_brightclean_sep.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-0930"
+      },
+      "human": null
+    },
+    {
+      "id": "S06_brightclean_oct",
+      "file": "data/seed_history/S06_brightclean_oct.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-0930"
+      },
+      "human": null
+    },
+    {
+      "id": "S07_ergoform_aug",
+      "file": "data/seed_history/S07_ergoform_aug.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-1008"
+      },
+      "human": null
+    },
+    {
+      "id": "S08_nimbus_sep",
+      "file": "data/seed_history/S08_nimbus_sep.pdf",
+      "expected": {
+        "decision": "NEEDS_REVIEW",
+        "primary": "PO-04",
+        "po": "PO-2026-1027"
+      },
+      "human": null
+    }
+  ],
+  "corpus": [
+    {
+      "id": "01_happy_apex",
+      "file": "data/invoices/01_happy_apex.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-1050"
+      },
+      "human": null
+    },
+    {
+      "id": "02_happy_nimbus",
+      "file": "data/invoices/02_happy_nimbus.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-1055"
+      },
+      "human": null
+    },
+    {
+      "id": "03_brightclean_nov",
+      "file": "data/invoices/03_brightclean_nov.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-0930"
+      },
+      "human": null
+    },
+    {
+      "id": "04_ergoform_a",
+      "file": "data/invoices/04_ergoform_a.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-1042"
+      },
+      "human": null
+    },
+    {
+      "id": "05_ergoform_b",
+      "file": "data/invoices/05_ergoform_b.pdf",
+      "expected": {
+        "decision": "APPROVED",
+        "po": "PO-2026-1042"
+      },
+      "human": null
+    },
+    {
+      "id": "06_ergoform_c",
+      "file": "data/invoices/06_ergoform_c.pdf",
+      "expected": {
+        "decision": "REJECTED",
+        "primary": "PO-05",
+        "po": "PO-2026-1042"
+      },
+      "human": null
+    },
+    {
+      "id": "07_lakshmi_scan",
+      "file": "data/invoices/07_lakshmi_scan.pdf",
+      "expected": {
+        "decision": "NEEDS_REVIEW",
+        "primary": "PO-01",
+        "po": "PO-2026-1077"
+      },
+      "human": {
+        "action": "confirm-po",
+        "po": "PO-2026-1077",
+        "then": "APPROVED"
+      }
+    },
+    {
+      "id": "08_brightclean_oct_resend",
+      "file": "data/invoices/08_brightclean_oct_resend.pdf",
+      "expected": {
+        "decision": "REJECTED",
+        "primary": "DUP-02",
+        "po": "PO-2026-0930"
+      },
+      "human": null
+    },
+    {
+      "id": "09_apex_newbank",
+      "file": "data/invoices/09_apex_newbank.pdf",
+      "expected": {
+        "decision": "ON_HOLD",
+        "primary": "RSK-01",
+        "po": "PO-2026-1063"
+      },
+      "human": null
+    },
+    {
+      "id": "10_nimbus_no_number",
+      "file": "data/invoices/10_nimbus_no_number.pdf",
+      "expected": {
+        "decision": "ON_HOLD",
+        "primary": "DOC-01",
+        "po": "PO-2026-1059"
+      },
+      "human": null
+    },
+    {
+      "id": "11_apex_short_receipt",
+      "file": "data/invoices/11_apex_short_receipt.pdf",
+      "expected": {
+        "decision": "ON_HOLD",
+        "primary": "GRN-01",
+        "po": "PO-2026-1068"
+      },
+      "human": null
+    },
+    {
+      "id": "12_ergoform_quotation",
+      "file": "data/invoices/12_ergoform_quotation.pdf",
+      "expected": {
+        "decision": "REJECTED",
+        "primary": "DOC-02",
+        "po": null
+      },
+      "human": null
+    }
+  ]
+}

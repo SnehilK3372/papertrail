@@ -1,0 +1,55 @@
+{
+  "id": "12_ergoform_quotation",
+  "group": "corpus",
+  "file": "data/invoices/12_ergoform_quotation.pdf",
+  "vendor_id": "V004",
+  "scenario": "A quotation sent instead of an invoice",
+  "scan": false,
+  "truth": {
+    "doc_type": "quotation",
+    "vendor_name": "Ergoform Furniture Pvt. Ltd.",
+    "vendor_gstin": "33AACCE2287L1ZJ",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "ERG/Q/2627/044",
+    "invoice_date": "2026-11-20",
+    "due_date": null,
+    "po_reference_raw": null,
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "170400.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "30672.00",
+    "total": "201072.00",
+    "bank_account_number": "38291004476",
+    "bank_ifsc": "SBIN0001766",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Conference table, 12-seater",
+        "hsn_sac": "9403",
+        "quantity": "1",
+        "unit_price": "84000.00",
+        "amount": "84000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "Conference chair, mid-back",
+        "hsn_sac": "9401",
+        "quantity": "12",
+        "unit_price": "7200.00",
+        "amount": "86400.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  },
+  "expected": {
+    "decision": "REJECTED",
+    "primary": "DOC-02",
+    "po": null
+  },
+  "human": null
+}

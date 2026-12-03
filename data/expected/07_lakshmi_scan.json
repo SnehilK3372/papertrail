@@ -1,0 +1,68 @@
+{
+  "id": "07_lakshmi_scan",
+  "group": "corpus",
+  "file": "data/invoices/07_lakshmi_scan.pdf",
+  "vendor_id": "V005",
+  "scenario": "EC2: phone scan, prices include GST, no PO number - PO must be inferred",
+  "scan": true,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Sri Lakshmi Packaging",
+    "vendor_gstin": "29ABRPL4410N1Z4",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "214",
+    "invoice_date": "2026-11-04",
+    "due_date": null,
+    "po_reference_raw": null,
+    "currency": "INR",
+    "amounts_include_tax": true,
+    "service_period": null,
+    "subtotal": "36000.00",
+    "cgst": "3240.00",
+    "sgst": "3240.00",
+    "igst": null,
+    "total": "42480.00",
+    "bank_account_number": "0412201004589",
+    "bank_ifsc": "CNRB0000412",
+    "notes": "Goods supplied as per your order dt. 14/10/2026",
+    "line_items": [
+      {
+        "description": "Corrugated Box 3 Ply 18x12x12",
+        "hsn_sac": "4819",
+        "quantity": "1000",
+        "unit_price": "28.32",
+        "amount": "28320.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "BOPP Tape 48mm",
+        "hsn_sac": "3919",
+        "quantity": "100",
+        "unit_price": "44.84",
+        "amount": "4484.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "Bubble Wrap Roll 1m x 100m",
+        "hsn_sac": "3920",
+        "quantity": "20",
+        "unit_price": "483.80",
+        "amount": "9676.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  },
+  "expected": {
+    "decision": "NEEDS_REVIEW",
+    "primary": "PO-01",
+    "po": "PO-2026-1077"
+  },
+  "human": {
+    "action": "confirm-po",
+    "po": "PO-2026-1077",
+    "then": "APPROVED"
+  }
+}

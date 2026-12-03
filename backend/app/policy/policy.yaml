@@ -1,0 +1,79 @@
+# PaperTrail AP policy — the ONLY place decisions are configured.
+# A finance lead edits this file; the code never hard-codes a tolerance or a limit.
+# Every decision records the policy_version it was made under.
+
+policy_version: 2026.12-v1
+currency: INR
+
+buyer:
+  name: Kestrel Home Pvt. Ltd.
+  gstin: 29AAKCK4821M1Z0
+  state_code: "29"
+
+tolerances:
+  price_variance:            # per line: invoice unit price vs PO unit price (pre-tax)
+    auto_pct: 1.0            # <= 1% AND <= auto_abs_inr for the line -> pass, with a note
+    auto_abs_inr: 2000
+    review_pct: 5.0          # <= 5% -> needs review; above -> on hold
+  rounding_inr: 1.00         # arithmetic slack for rounding on printed invoices
+  po_overrun_pct: 0          # quantity beyond the PO balance is not allowed without a new PO
+  unplanned_charges:         # invoice lines that match nothing on the PO
+    auto_max_inr: 0
+    review_max_inr: 5000
+
+matching:
+  inferred_po: review        # inferred POs always go to a human (set to "auto" to trust high scores)
+  infer_min_score: 0.80
+  infer_min_margin: 0.15
+  line_min_similarity: 0.45  # below this an invoice line and a PO line are "different things"
+  bundle_tolerance_inr: 1.00 # subset-sum slack when one invoice line covers several PO lines
+  max_bundle_lines: 20
+
+duplicates:
+  lookalike_amount_pct: 0.5
+  lookalike_line_overlap: 0.90
+  goods_window_days: 60
+
+approvals:
+  auto_approve_limit_inr: 500000   # above this a manager approves even a clean invoice
+
+# Who may act on an invoice (segregation of duties). The owner of a decision names a role; only people with that
+# role can approve, release or reject it. Holds waiting on a vendor or the warehouse are released by the AP team.
+# Demo users: there is no login - the top bar switches between them.
+people:
+  Meera:
+    title: AP clerk
+    roles: [AP reviewer, AP team]
+  Arjun:
+    title: Finance controller
+    roles: [Finance controller, Finance manager, AP reviewer, AP team]
+  Priya:
+    title: Procurement lead
+    roles: [Procurement]
+
+extraction:
+  critical_fields: [total, invoice_number, vendor_gstin, bank_account_number]
+
+gst:
+  slabs:                     # valid rates depend on the invoice date (GST 2.0 from 22 Sep 2025)
+    - {from: "2025-09-22", rates: [0, 5, 18, 40]}
+    - {from: "2017-07-01", rates: [0, 0.25, 3, 5, 12, 18, 28]}
+
+# What a failing check leads to. Worst outcome wins: REJECTED > ON_HOLD > NEEDS_REVIEW > APPROVED.
+# Any check that only WARNs leads to NEEDS_REVIEW.
+decision_rules:
+  default_on_fail: ON_HOLD
+  on_fail:
+    DOC-02: REJECTED      # not an invoice (quotation, proforma, statement)
+    VEN-02: REJECTED      # vendor is blocked
+    PO-05: REJECTED       # billed beyond what the PO allows ("no PO, no pay")
+    SVC-02: REJECTED      # service period already billed
+    DUP-01: REJECTED      # exact same file
+    DUP-02: REJECTED      # same vendor + same invoice number (after normalising)
+    DUP-03: REJECTED      # lookalike of an earlier invoice
+    DOC-03: NEEDS_REVIEW  # line maths off
+    DOC-04: NEEDS_REVIEW  # totals don't reconcile
+    TAX-01: NEEDS_REVIEW  # wrong GST type for the supply
+    TAX-02: NEEDS_REVIEW  # rate is not a legal slab
+    TAX-03: NEEDS_REVIEW  # tax amount off
+    PO-03: NEEDS_REVIEW   # lines that match nothing on the PO

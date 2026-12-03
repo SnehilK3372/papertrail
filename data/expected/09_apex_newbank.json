@@ -1,0 +1,55 @@
+{
+  "id": "09_apex_newbank",
+  "group": "corpus",
+  "file": "data/invoices/09_apex_newbank.pdf",
+  "vendor_id": "V001",
+  "scenario": "EC4: perfect PO + GRN match, but bank account differs from vendor master",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Apex Office Supplies Pvt. Ltd.",
+    "vendor_gstin": "29AAFCA3721Q1ZA",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "AOS/2627/0601",
+    "invoice_date": "2026-11-12",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1063",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "144000.00",
+    "cgst": "12960.00",
+    "sgst": "12960.00",
+    "igst": null,
+    "total": "169920.00",
+    "bank_account_number": "921020045529921",
+    "bank_ifsc": "UTIB0003391",
+    "notes": "Please note our NEW bank account details below for this and all future payments.",
+    "line_items": [
+      {
+        "description": "Monitor arm, single, gas spring",
+        "hsn_sac": "8473",
+        "quantity": "40",
+        "unit_price": "2150.00",
+        "amount": "86000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "Ergonomic footrest",
+        "hsn_sac": "9403",
+        "quantity": "40",
+        "unit_price": "1450.00",
+        "amount": "58000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  },
+  "expected": {
+    "decision": "ON_HOLD",
+    "primary": "RSK-01",
+    "po": "PO-2026-1063"
+  },
+  "human": null
+}

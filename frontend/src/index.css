@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* PaperTrail tokens — "the AP desk": cool desk, white paper, green-black ink, stamp-pad violet,
+   highlighter yellow for evidence. Decision colours are the fixed status set (always with icon + label). */
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-stamp: "Big Shoulders Display", "Public Sans", sans-serif;
+
+  --color-desk: #e6eae8;
+  --color-paper: #ffffff;
+  --color-ink: #1d2a26;
+  --color-ink-2: #55635e;
+  --color-ink-3: #7d8a85;
+  --color-rule: #d3dcd8;
+  --color-rule-soft: #e7ecea;
+  --color-ledger: #2e5e4e;
+  --color-ledger-dark: #234a3d;
+  --color-violet: #4338a8;
+  --color-violet-dark: #352c8a;
+  --color-violet-soft: #ecebfa;
+  --color-hl: #ffdd33;
+
+  /* status: fill (marks) + ink (text on paper) */
+  --color-ok: #0aac23;
+  --color-ok-ink: #0b7a1f;
+  --color-ok-soft: #e4f5e7;
+  --color-review: #fbb315;
+  --color-review-ink: #8a5a00;
+  --color-review-soft: #fff4d6;
+  --color-hold: #f18a59;
+  --color-hold-ink: #a6431a;
+  --color-hold-soft: #fde9df;
+  --color-reject: #dc3c3d;
+  --color-reject-ink: #b42324;
+  --color-reject-soft: #fbe3e3;
+
+  /* data series (validated reference slots 1 and 3) */
+  --color-series-1: #257de0;
+  --color-series-3: #00b894;
+}
+
+@layer base {
+  html { color: var(--color-ink); }
+  body { font-family: var(--font-sans); font-feature-settings: "tnum" 1; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-violet); outline-offset: 2px; border-radius: 3px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+/* A sheet of paper on the desk: documents and the routing slip. UI panels stay flat. */
+.paper {
+  background: var(--color-paper);
+  box-shadow: 0 1px 0 rgba(29, 42, 38, 0.06), 0 10px 24px -14px rgba(29, 42, 38, 0.35);
+}
+.panel { background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: 6px; }
+
+/* The desk itself: a faint ledger grid so the grey reads as a surface, not an empty page */
+@layer base {
+  html {
+    background-color: var(--color-desk);
+    background-image:
+      linear-gradient(to right, rgba(46, 94, 78, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(46, 94, 78, 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
+
+/* Routing slip: a tear-off strip, perforated along its top edge */
+.slip { position: relative; }
+.slip::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 10px;
+  background: radial-gradient(circle at 7px 5px, var(--color-desk) 3.2px, transparent 3.8px) 0 0 / 14px 10px repeat-x;
+  pointer-events: none;
+}
+
+/* Display numerals (KPI tiles, totals): the stamp face, set upright */
+.numeral { font-family: var(--font-stamp); font-weight: 700; letter-spacing: 0.01em; font-feature-settings: "tnum" 1, "lnum" 1; }
+
+/* Stamp pressed onto the invoice page itself, in the blank band right of the bill-to block (empty on every template) */
+.page-stamp { position: absolute; top: 20.5%; right: 5%; z-index: 2; mix-blend-mode: multiply; opacity: 0.9; pointer-events: none; }
+
+/* In-tray illustration: the top sheet lifts when a file is dragged over */
+.tray-sheet { transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.1); transform-origin: 50% 100%; }
+.tray-over .tray-sheet-top { transform: translateY(-7px) rotate(-3deg); }
+.tray-over .tray-sheet-mid { transform: translateY(-3px) rotate(2deg); }
+
+/* Evidence highlights on the page image */
+.hl {
+  position: absolute;
+  background: color-mix(in srgb, var(--color-hl) 55%, transparent);
+  mix-blend-mode: multiply;
+  border-radius: 2px;
+  transition: background-color 160ms ease, box-shadow 160ms ease, opacity 300ms ease;
+}
+.hl-line { background: color-mix(in srgb, var(--color-hl) 28%, transparent); }
+.hl-active {
+  background: color-mix(in srgb, var(--color-violet) 22%, transparent);
+  box-shadow: 0 0 0 2px var(--color-violet);
+  mix-blend-mode: normal;
+}
+.hl-enter { animation: hl-in 380ms ease-out both; }
+@keyframes hl-in { from { opacity: 0; transform: scaleX(0.4); transform-origin: left; } to { opacity: 1; transform: none; } }
+
+/* The rubber stamp — the one loud element */
+.stamp {
+  font-family: var(--font-stamp);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  border: 3px solid currentColor;
+  outline: 1.5px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 6px;
+  display: inline-block;
+  transform: rotate(-4deg);
+  filter: url(#stamp-rough);
+  user-select: none;
+}
+.stamp-land { animation: stamp-land 420ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+@keyframes stamp-land {
+  0% { opacity: 0; transform: rotate(-12deg) scale(1.9); }
+  60% { opacity: 1; transform: rotate(-3deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-4deg) scale(1); }
+}
+
+.slip-tick { animation: tick 260ms ease-out both; }
+.band-in { animation: band-in 520ms ease-out both; }
+@keyframes band-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) { .page-stamp { transform: scale(0.62); transform-origin: top right; } }
+@keyframes tick { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+
+.spinner {
+  width: 14px; height: 14px; border-radius: 999px;
+  border: 2px solid var(--color-rule); border-top-color: var(--color-violet);
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-land, .slip-tick, .band-in, .hl-enter, .spinner { animation: none !important; }
+  .tray-sheet { transition: none; }
+}

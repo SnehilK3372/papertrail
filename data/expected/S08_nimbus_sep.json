@@ -1,0 +1,46 @@
+{
+  "id": "S08_nimbus_sep",
+  "group": "seed",
+  "file": "data/seed_history/S08_nimbus_sep.pdf",
+  "vendor_id": "V002",
+  "scenario": "history",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Nimbus IT Solutions LLP",
+    "vendor_gstin": "27AAJFN5521K1Z1",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "NIM/26-27/139",
+    "invoice_date": "2026-09-25",
+    "due_date": null,
+    "po_reference_raw": "2026/1027",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "41000.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "7380.00",
+    "total": "48380.00",
+    "bank_account_number": "002105004521",
+    "bank_ifsc": "ICIC0000021",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Wireless access point, Wi-Fi 6",
+        "hsn_sac": "8517",
+        "quantity": "4",
+        "unit_price": "10250.00",
+        "amount": "41000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  },
+  "expected": {
+    "decision": "NEEDS_REVIEW",
+    "primary": "PO-04",
+    "po": "PO-2026-1027"
+  },
+  "human": null
+}

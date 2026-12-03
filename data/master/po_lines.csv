@@ -1,0 +1,27 @@
+po_no,line_no,description,hsn_sac,uom,qty,unit_price,gst_rate,receipt
+PO-2026-1031,1,"Spiral notebook A5, 200 pages",4820,Nos,200,65.00,18,grn
+PO-2026-1031,2,"Ball pens blue, box of 50",9608,Box,20,240.00,18,grn
+PO-2026-1031,3,"Stapler, heavy duty",8472,Nos,15,420.00,18,grn
+PO-2026-1022,1,"Laser printer, mono, duplex",8443,Nos,2,18500.00,18,grn
+PO-2026-1022,2,"Network switch, 24-port gigabit",8517,Nos,1,14200.00,18,grn
+PO-2026-1027,1,"Wireless access point, Wi-Fi 6",8517,Nos,4,9800.00,18,grn
+PO-2026-1069,1,Corrugated box 3-ply 12x10x8 in,4819,Nos,1500,18.00,18,grn
+PO-2026-1008,1,"Visitor chair, cantilever",9401,Nos,20,3200.00,18,grn
+PO-2026-0930,1,Housekeeping services - Kestrel HQ (monthly),9985,Month,12,100000.00,18,period
+PO-2026-1050,1,"A4 copier paper 75 GSM, ream of 500",4802,Ream,100,285.00,18,grn
+PO-2026-1050,2,"Laser toner cartridge, black",8443,Nos,10,3200.00,18,grn
+PO-2026-1050,3,"Whiteboard markers, box of 10",9608,Box,20,180.00,18,grn
+PO-2026-1055,1,"Laptop 14"" (i5, 16 GB RAM, 512 GB SSD)",8471,Nos,2,65000.00,18,grn
+PO-2026-1055,2,Wireless keyboard and mouse combo,8471,Nos,2,1800.00,18,grn
+PO-2026-1042,1,"Ergonomic mesh chair, high-back, black",9401,Nos,100,6500.00,18,grn
+PO-2026-1042,2,Installation and assembly,9987,Job,1,25000.00,18,grn
+PO-2026-1042,3,3-year on-site warranty,9987,Job,1,40000.00,18,none
+PO-2026-1077,1,3-ply corrugated box 18x12x12 in,4819,Nos,2000,24.00,18,grn
+PO-2026-1077,2,BOPP packing tape 48 mm,3919,Rolls,200,38.00,18,grn
+PO-2026-1077,3,Bubble wrap roll 1 m x 100 m,3920,Rolls,50,410.00,18,grn
+PO-2026-1081,1,Stretch film roll 500 mm,3920,Rolls,40,950.00,18,grn
+PO-2026-1081,2,"Printed shipping labels, roll of 1000",4821,Rolls,100,120.00,18,grn
+PO-2026-1063,1,"Monitor arm, single, gas spring",8473,Nos,40,2150.00,18,grn
+PO-2026-1063,2,Ergonomic footrest,9403,Nos,40,1450.00,18,grn
+PO-2026-1059,1,"24"" IPS monitor, full HD",8528,Nos,6,11400.00,18,grn
+PO-2026-1068,1,"Chair mat, polycarbonate",3918,Nos,50,1250.00,18,grn

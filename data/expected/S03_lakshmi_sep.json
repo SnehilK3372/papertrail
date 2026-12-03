@@ -1,0 +1,45 @@
+{
+  "id": "S03_lakshmi_sep",
+  "group": "seed",
+  "file": "data/seed_history/S03_lakshmi_sep.pdf",
+  "vendor_id": "V005",
+  "scenario": "history",
+  "scan": true,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Sri Lakshmi Packaging",
+    "vendor_gstin": "29ABRPL4410N1Z4",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "186",
+    "invoice_date": "2026-09-12",
+    "due_date": null,
+    "po_reference_raw": "PO 1069",
+    "currency": "INR",
+    "amounts_include_tax": true,
+    "service_period": null,
+    "subtotal": "18000.00",
+    "cgst": "1620.00",
+    "sgst": "1620.00",
+    "igst": null,
+    "total": "21240.00",
+    "bank_account_number": "0412201004589",
+    "bank_ifsc": "CNRB0000412",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Corrugated Box 3 Ply 12x10x8",
+        "hsn_sac": "4819",
+        "quantity": "1000",
+        "unit_price": "21.24",
+        "amount": "21240.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  },
+  "expected": {
+    "decision": "APPROVED",
+    "po": "PO-2026-1069"
+  },
+  "human": null
+}

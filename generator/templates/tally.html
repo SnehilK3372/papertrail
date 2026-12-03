@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 10mm; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 8.3pt; color: #000; }
+  .title { text-align: center; font-weight: 700; font-size: 11.5pt; margin-bottom: 4px; letter-spacing: 1px; }
+  .sub { text-align: right; font-size: 7.5pt; margin-top: -16px; margin-bottom: 6px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border: 0.8px solid #000; padding: 3px 4px; vertical-align: top; }
+  .lbl { font-size: 7.2pt; color: #222; }
+  .val { font-weight: 700; }
+  .seller b { font-size: 9.5pt; }
+  .items th { font-weight: 700; text-align: center; font-size: 7.8pt; }
+  .items td { border-top: none; border-bottom: none; }
+  .items tr.last td { border-bottom: 0.8px solid #000; }
+  .items tr.taxrow td { font-weight: 700; }
+  .items tr.total td { border-top: 0.8px solid #000; border-bottom: 0.8px solid #000; font-weight: 700; }
+  .r { text-align: right; } .c { text-align: center; }
+  .words { padding: 4px; border: 0.8px solid #000; border-top: none; }
+  .tax th, .tax td { font-size: 7.6pt; text-align: right; }
+  .tax th:first-child, .tax td:first-child { text-align: left; }
+  .footer td { height: 60px; }
+</style></head>
+<body>
+  <div class="title">{{ inv.title }}</div>
+  <div class="sub">(ORIGINAL FOR RECIPIENT)</div>
+  <table>
+    <tr>
+      <td rowspan="3" style="width:50%" class="seller"><b>{{ v.legal_name }}</b><br>{{ v.address }}<br>GSTIN/UIN: {{ v.gstin }}<br>State Name: {{ v.state_name }}, Code: {{ v.state_code }}<br>E-Mail: {{ v.email }}</td>
+      <td style="width:25%"><span class="lbl">{{ inv.no_label }}</span><br><span class="val">{{ inv.number or "" }}</span></td>
+      <td style="width:25%"><span class="lbl">Dated</span><br><span class="val">{{ inv.date_str }}</span></td>
+    </tr>
+    <tr>
+      <td><span class="lbl">Buyer's Order No.</span><br><span class="val">{{ inv.po_ref or "" }}</span></td>
+      <td><span class="lbl">Mode/Terms of Payment</span><br><span class="val">{{ v.payment_terms_days }} Days</span></td>
+    </tr>
+    <tr>
+      <td><span class="lbl">Dispatched through</span><br><span class="val">Road</span></td>
+      <td><span class="lbl">Destination</span><br><span class="val">Bengaluru</span></td>
+    </tr>
+    <tr>
+      <td colspan="3"><span class="lbl">Buyer (Bill to)</span><br><b>{{ b.name }}</b><br>{{ b.address }}<br>GSTIN/UIN: {{ b.gstin }} &nbsp; State Name: Karnataka, Code: 29</td>
+    </tr>
+  </table>
+
+  <table class="items" style="margin-top:-1px">
+    <tr><th style="width:5%">Sl No.</th><th style="width:45%">Description of Goods</th><th style="width:10%">HSN/SAC</th><th style="width:10%">Quantity</th><th style="width:11%">Rate</th><th style="width:5%">per</th><th style="width:14%">Amount</th></tr>
+    {% for l in lines %}
+    <tr><td class="c">{{ l.sn }}</td><td><b>{{ l.desc }}</b></td><td class="c">{{ l.hsn }}</td><td class="r">{{ l.qty_str }} {{ l.uom }}</td><td class="r">{{ l.rate_str }}</td><td class="c">{{ l.uom }}</td><td class="r">{{ l.amount_str }}</td></tr>
+    {% endfor %}
+    <tr class="taxrow"><td></td><td class="r">IGST @ {{ t.rate }}%</td><td></td><td></td><td class="r">{{ t.rate }}%</td><td></td><td class="r">{{ t.igst_str }}</td></tr>
+    <tr class="last"><td></td><td style="height:40px"></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr class="total"><td></td><td class="r">Total</td><td></td><td class="r">{{ t.qty_total }}</td><td></td><td></td><td class="r">₹ {{ t.total_str }}</td></tr>
+  </table>
+  <div class="words"><span class="lbl">Amount Chargeable (in words)</span><br><b>INR {{ t.words }}</b></div>
+
+  <table class="tax" style="margin-top:6px">
+    <tr><th>HSN/SAC</th><th>Taxable Value</th><th>IGST Rate</th><th>IGST Amount</th><th>Total Tax Amount</th></tr>
+    {% for h in t.hsn_rows %}
+    <tr><td>{{ h.hsn }}</td><td>{{ h.taxable }}</td><td>{{ t.rate }}%</td><td>{{ h.tax }}</td><td>{{ h.tax }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <table style="margin-top:6px" class="footer">
+    <tr>
+      <td style="width:55%"><span class="lbl">Company's Bank Details</span><br>Bank Name: {{ bank.bank_name }}<br>A/c No.: {{ bank.bank_account }}<br>Branch &amp; IFS Code: Ambattur &amp; {{ bank.ifsc }}<br><br><span class="lbl">Declaration</span><br>We declare that this {{ inv.kind_word }} shows the actual price of the goods described and that all particulars are true and correct.</td>
+      <td class="r"><b>for {{ v.legal_name }}</b><br><br><br><br>Authorised Signatory</td>
+    </tr>
+  </table>
+  <div class="c" style="margin-top:4px;font-size:7.2pt">This is a Computer Generated {{ inv.kind_word|title }}</div>
+</body></html>

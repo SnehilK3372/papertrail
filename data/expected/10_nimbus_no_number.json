@@ -1,0 +1,46 @@
+{
+  "id": "10_nimbus_no_number",
+  "group": "corpus",
+  "file": "data/invoices/10_nimbus_no_number.pdf",
+  "vendor_id": "V002",
+  "scenario": "No invoice number on the document",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Nimbus IT Solutions LLP",
+    "vendor_gstin": "27AAJFN5521K1Z1",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": null,
+    "invoice_date": "2026-11-07",
+    "due_date": null,
+    "po_reference_raw": "2026/1059",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "68400.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "12312.00",
+    "total": "80712.00",
+    "bank_account_number": "002105004521",
+    "bank_ifsc": "ICIC0000021",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "24\" IPS monitor, full HD",
+        "hsn_sac": "8528",
+        "quantity": "6",
+        "unit_price": "11400.00",
+        "amount": "68400.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  },
+  "expected": {
+    "decision": "ON_HOLD",
+    "primary": "DOC-01",
+    "po": "PO-2026-1059"
+  },
+  "human": null
+}

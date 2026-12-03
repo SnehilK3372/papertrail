@@ -1,0 +1,63 @@
+{
+  "id": "01_happy_apex",
+  "group": "corpus",
+  "file": "data/invoices/01_happy_apex.pdf",
+  "vendor_id": "V001",
+  "scenario": "Clean digital PDF, explicit PO, intra-state (CGST+SGST)",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Apex Office Supplies Pvt. Ltd.",
+    "vendor_gstin": "29AAFCA3721Q1ZA",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "AOS/2627/0583",
+    "invoice_date": "2026-11-06",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1050",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "64100.00",
+    "cgst": "5769.00",
+    "sgst": "5769.00",
+    "igst": null,
+    "total": "75638.00",
+    "bank_account_number": "50200012344417",
+    "bank_ifsc": "HDFC0001234",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "A4 copier paper 75 GSM, ream of 500",
+        "hsn_sac": "4802",
+        "quantity": "100",
+        "unit_price": "285.00",
+        "amount": "28500.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "Laser toner cartridge, black",
+        "hsn_sac": "8443",
+        "quantity": "10",
+        "unit_price": "3200.00",
+        "amount": "32000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "Whiteboard markers, box of 10",
+        "hsn_sac": "9608",
+        "quantity": "20",
+        "unit_price": "180.00",
+        "amount": "3600.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  },
+  "expected": {
+    "decision": "APPROVED",
+    "po": "PO-2026-1050"
+  },
+  "human": null
+}

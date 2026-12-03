@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm 14mm; }
+  body { font-family: "{{ v.style.font }}", "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #222; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid {{ v.style.accent }}; padding-bottom: 8px; }
+  .brand { font-size: 17pt; font-weight: 700; color: {{ v.style.accent }}; }
+  .muted { color: #555; font-size: 8.5pt; line-height: 1.45; }
+  .title { font-size: 15pt; font-weight: 700; letter-spacing: 2px; text-align: right; color: #333; }
+  .meta { margin-top: 10px; width: 100%; border-collapse: collapse; }
+  .meta td { padding: 3px 8px 3px 0; vertical-align: top; }
+  .meta .k { color: #666; width: 22%; }
+  .billto { margin-top: 10px; padding: 8px 10px; background: #f4f6f9; border-left: 3px solid {{ v.style.accent }}; }
+  table.items { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  table.items th { background: {{ v.style.accent }}; color: #fff; font-weight: 600; padding: 6px; text-align: left; font-size: 8.8pt; }
+  table.items td { padding: 6px; border-bottom: 1px solid #e3e3e3; }
+  .r { text-align: right; }
+  .totals { width: 46%; margin-left: 54%; border-collapse: collapse; margin-top: 8px; }
+  .totals td { padding: 4px 6px; }
+  .totals .grand td { border-top: 2px solid #333; font-weight: 700; font-size: 11pt; }
+  .words { margin-top: 8px; font-style: italic; color: #444; }
+  .bank { margin-top: 16px; border: 1px solid #ddd; padding: 8px 10px; width: 60%; }
+  .note { margin-top: 10px; padding: 6px 10px; border: 1px dashed #b45309; color: #92400e; font-weight: 600; }
+  .foot { margin-top: 24px; display: flex; justify-content: space-between; color: #666; font-size: 8.5pt; }
+</style></head>
+<body>
+  <div class="top">
+    <div>
+      <div class="brand">{{ v.legal_name }}</div>
+      <div class="muted">{{ v.address }}<br>GSTIN: {{ v.gstin }} &nbsp;|&nbsp; Ph: {{ v.phone }}<br>{{ v.email }}</div>
+    </div>
+    <div class="title">{{ inv.title }}</div>
+  </div>
+
+  <table class="meta">
+    <tr><td class="k">{{ v.style.label_no }}</td><td><b>{{ inv.number or "" }}</b></td>
+        <td class="k">{{ v.style.label_date }}</td><td>{{ inv.date_str }}</td></tr>
+    <tr><td class="k">{{ v.style.label_po }}</td><td>{{ inv.po_ref or "" }}</td>
+        <td class="k">Due Date</td><td>{{ inv.due_str }}</td></tr>
+    <tr><td class="k">Place of Supply</td><td>{{ inv.place_of_supply }}</td><td class="k">Terms</td><td>Net {{ v.payment_terms_days }} days</td></tr>
+  </table>
+
+  <div class="billto">
+    <b>Bill To:</b> {{ b.name }}<br>
+    <span class="muted">{{ b.address }}<br>GSTIN: {{ b.gstin }}</span>
+  </div>
+
+  <table class="items">
+    <tr><th>#</th><th>Description</th><th>HSN</th><th class="r">Qty</th><th class="r">Unit Price</th><th class="r">Amount</th></tr>
+    {% for l in lines %}
+    <tr><td>{{ l.sn }}</td><td>{{ l.desc }}</td><td>{{ l.hsn }}</td><td class="r">{{ l.qty_str }}</td><td class="r">{{ l.rate_str }}</td><td class="r">{{ l.amount_str }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="r">{{ t.subtotal_str }}</td></tr>
+    {% if t.intra %}
+    <tr><td>CGST @ {{ t.rate_half }}%</td><td class="r">{{ t.cgst_str }}</td></tr>
+    <tr><td>SGST @ {{ t.rate_half }}%</td><td class="r">{{ t.sgst_str }}</td></tr>
+    {% else %}
+    <tr><td>IGST @ {{ t.rate }}%</td><td class="r">{{ t.igst_str }}</td></tr>
+    {% endif %}
+    <tr class="grand"><td>Total (INR)</td><td class="r">{{ t.total_str }}</td></tr>
+  </table>
+  <div class="words">Amount in words: {{ t.words }}</div>
+
+  {% if inv.note %}<div class="note">{{ inv.note }}</div>{% endif %}
+
+  <div class="bank">
+    <b>Bank details for payment</b><br>
+    Bank: {{ bank.bank_name }}<br>
+    A/c Name: {{ v.legal_name }}<br>
+    A/c No: {{ bank.bank_account }}<br>
+    IFSC: {{ bank.ifsc }}
+  </div>
+
+  <div class="foot">
+    <div>This is a computer-generated invoice.</div>
+    <div>For {{ v.legal_name }}<br><br>Authorised Signatory</div>
+  </div>
+</body></html>

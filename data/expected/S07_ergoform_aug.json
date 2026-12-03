@@ -1,0 +1,45 @@
+{
+  "id": "S07_ergoform_aug",
+  "group": "seed",
+  "file": "data/seed_history/S07_ergoform_aug.pdf",
+  "vendor_id": "V004",
+  "scenario": "history",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Ergoform Furniture Pvt. Ltd.",
+    "vendor_gstin": "33AACCE2287L1ZJ",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "ERG/2627/031",
+    "invoice_date": "2026-08-29",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1008",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "64000.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "11520.00",
+    "total": "75520.00",
+    "bank_account_number": "38291004476",
+    "bank_ifsc": "SBIN0001766",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Visitor chair, cantilever",
+        "hsn_sac": "9401",
+        "quantity": "20",
+        "unit_price": "3200.00",
+        "amount": "64000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  },
+  "expected": {
+    "decision": "APPROVED",
+    "po": "PO-2026-1008"
+  },
+  "human": null
+}

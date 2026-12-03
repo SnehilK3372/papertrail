@@ -1,0 +1,11 @@
+services:
+  papertrail:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env          # optional: API keys for the LLM reader
+        required: false
+    volumes:
+      - ./var:/app/var      # persistent storage: database, uploads, page images, AI cache, saved policy edits
