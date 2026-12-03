@@ -209,7 +209,7 @@ def health():
     conn = db()
     n = conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
     conn.close()
-    providers = [f"{p.name}/{p.model}" for p in configured_providers()]
+    providers = [f"{p.name}/{','.join(getattr(p, 'models', [p.model]))}" for p in configured_providers()]
     mode = env("READER", "auto")
     effective = "llm" if (mode == "auto" and providers) or mode == "llm" else mode if mode != "auto" else "offline"
     people = [{"name": k, "title": v.get("title", ""), "roles": v.get("roles", [])} for k, v in load_policy().people.items()]

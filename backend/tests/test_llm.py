@@ -146,3 +146,20 @@ def test_gemini_timeout_moves_on_without_waiting_twice(tmp_path):
     p = GeminiProvider("k", "slow-model,spare-model", transport=httpx.MockTransport(handler))
     r = LLMClient(providers=[p], cache_dir=tmp_path).extract([Part("text", "x")], "p", cache_key="c")
     assert seen == ["slow-model", "spare-model"] and r.data == {"total": 8}
+
+
+def test_gemini_turns_thinking_down_and_copes_with_models_that_refuse_it(tmp_path):
+    bodies = []
+
+    def handler(req: httpx.Request):
+        body = json.loads(req.content)
+        bodies.append(body)
+        if "thinkingConfig" in body["generationConfig"]:
+            return httpx.Response(400, json={"error": {"message": "Thinking level is not supported for this model."}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps({"total": 9})}]}}],
+                                         "usageMetadata": {}})
+
+    p = GeminiProvider("k", "old-model", transport=httpx.MockTransport(handler))
+    r = LLMClient(providers=[p], cache_dir=tmp_path).extract([Part("text", "x")], "p", cache_key="c")
+    assert bodies[0]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
+    assert "thinkingConfig" not in bodies[1]["generationConfig"] and r.data == {"total": 9}

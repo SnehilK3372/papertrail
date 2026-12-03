@@ -132,8 +132,13 @@ class GeminiProvider:
                 gparts.append({"text": str(p.data)})
         gparts.append({"text": prompt + "\n\nReturn ONLY a JSON object matching this JSON schema:\n"
                                + json.dumps(EXTRACTION_SCHEMA)})
-        body = {"contents": [{"role": "user", "parts": gparts}],
-                "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}
+        config = {"temperature": 0, "responseMimeType": "application/json"}
+        # Gemini 3 models think before answering by default, which can take longer than the timeout. Reading an
+        # invoice into JSON needs little reasoning, so thinking is turned down (GEMINI_THINKING: minimal|low|medium|high).
+        thinking = (env("GEMINI_THINKING", "low") or "").lower()
+        if thinking and thinking != "default":
+            config["thinkingConfig"] = {"thinkingLevel": thinking}
+        body = {"contents": [{"role": "user", "parts": gparts}], "generationConfig": config}
         errors = []
         with httpx.Client(timeout=self.timeout, transport=self.transport) as client:
             for model in self.models:
@@ -143,6 +148,9 @@ class GeminiProvider:
                 except LLMError as exc:
                     errors.append(str(exc))
                     continue
+                if r.status_code == 400 and "thinking" in r.text.lower() and "thinkingConfig" in config:
+                    config.pop("thinkingConfig")      # an older model that doesn't take a thinking level
+                    r = _post(client, url, headers={"x-goog-api-key": self.api_key}, json_body=body, label=f"gemini {model}")
                 if r.status_code in RETRYABLE:       # still busy after the retry: try the next model
                     errors.append(f"gemini {model} HTTP {r.status_code}")
                     continue
