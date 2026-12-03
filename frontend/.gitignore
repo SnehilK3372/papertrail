@@ -8,7 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
+# dist/ is committed on purpose: the built UI ships with the repo, so running the app needs no Node
 dist-ssr
 *.local
 

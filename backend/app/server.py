@@ -476,6 +476,6 @@ def spa(path: str):
     if path and target.is_file() and target.is_relative_to(DIST.resolve()):   # never serve files outside the UI build
         return FileResponse(target)
     index = DIST / "index.html"
-    if index.exists():
-        return FileResponse(index)
+    if index.exists():   # never cached, so a deploy shows up on the next page load (assets are content-hashed)
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
     return Response("UI not built. Run: make ui   (API is at /api/health)", media_type="text/plain")

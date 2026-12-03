@@ -7,7 +7,16 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP=/opt/papertrail
 
 if [ -d "$SRC/.git" ]; then
-  sudo -u "$(stat -c %U "$SRC")" git -C "$SRC" pull --ff-only
+  # The server copy mirrors GitHub exactly. Local edits here are discarded: settings belong in /etc/papertrail.env.
+  OWNER="$(stat -c %U "$SRC")"
+  sudo -u "$OWNER" git -C "$SRC" fetch --quiet origin
+  if ! sudo -u "$OWNER" git -C "$SRC" diff --quiet HEAD; then
+    echo "Discarding local edits in $SRC (settings live in /etc/papertrail.env):"
+    sudo -u "$OWNER" git -C "$SRC" status --short
+  fi
+  sudo -u "$OWNER" git -C "$SRC" reset --quiet --hard origin/main
+  sudo -u "$OWNER" git -C "$SRC" clean --quiet -fd -- frontend/dist
+  echo "Code is now at $(sudo -u "$OWNER" git -C "$SRC" log -1 --format='%h %s')"
 fi
 rsync -a --delete --exclude .git --exclude .venv --exclude var --exclude frontend/node_modules --exclude .env \
   "$SRC/" "$APP/"

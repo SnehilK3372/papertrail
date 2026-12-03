@@ -16,6 +16,8 @@ jobs:
           cache: pip
       - name: System packages
         run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+      - name: Built UI is committed (the app serves frontend/dist; running it needs no Node)
+        run: test -f frontend/dist/index.html && ls frontend/dist/assets/*.js
       - name: Python packages
         run: pip install -r requirements.txt
       - name: Tests
