@@ -54,7 +54,7 @@ to `.env` and add `ANTHROPIC_API_KEY` and/or `GEMINI_API_KEY`. The first configu
 **In the app:** the *Invoices* page has the twelve demo invoices. Click **Run** on one and you're taken to its live view.
 Recording the demo? Follow **[docs/demo-script.md](docs/demo-script.md)**: pre-flight, a timed 5-minute script, the live run order, and fallbacks.
 
-Other commands: `make test` (97 tests), `make eval` (accuracy report), `make robustness` (scan stress test),
+Other commands: `make test` (100 tests), `make eval` (accuracy report), `make robustness` (scan stress test),
 `make demo` (the whole corpus in the terminal), `make backup` (copy of the database) and `python -m app.cli --help`.
 
 ---
@@ -109,7 +109,7 @@ Full SOP and check catalogue: **[docs/process-map.md](docs/process-map.md)** · 
 
 | Step | AI? | Why |
 |---|---|---|
-| Read the document into fields and lines | **Yes** (Claude or Gemini, forced JSON schema) | Vendor layouts vary without end |
+| Read the document into fields and lines | **Yes** (Claude or Gemini, forced JSON schema), or the built-in reader: pick with **Reader** in the top bar | Vendor layouts vary without end. The built-in reader (layout rules + Tesseract OCR) needs no key or network, and is the automatic fallback when the AI is busy, slow or unavailable |
 | Check that each value is really on the page | No | The model's own confidence isn't evidence |
 | Arithmetic, tax, tolerances, ledger, duplicates, **the decision** | **No** | Must be exact, repeatable, auditable, and editable by finance |
 | Reasons and email drafts | No (templated from the checks) | Deterministic; no invented facts |
@@ -137,7 +137,7 @@ wrong GST type · blocked or unknown vendor · same file uploaded twice · proce
 | Demo decisions, built-in reader (`make eval`) | **12/12**, and 20/20 including the history |
 | Field accuracy, built-in reader | 390/390 |
 | Unseen re-scans of the phone-scan invoice (`make robustness`) | 20/20 read correctly; de-skew recovers the exact angle |
-| Automated tests (`make test`, also run by CI on every push) | 97 passing: rules, matching, decisions, pipeline, LLM path (mocked API), web API, roles, upload limits, simulator |
+| Automated tests (`make test`, also run by CI on every push) | 100 passing: rules, matching, decisions, pipeline, LLM path (mocked API), web API, roles, upload limits, simulator |
 | Time per invoice (built-in reader) | ~0.1 s digital, ~3 s scan |
 | LLM reader | Not part of the published numbers. Run `make eval` with a key in `.env`: it scores the LLM reader the same way, side by side |
 
@@ -156,7 +156,7 @@ backend/app/
   pipeline/             stages, runner (events, fail-closed, human actions), simulate.py (policy replay)
   matching/             Hungarian line matching, subset-sum bundles, PO inference
   rules/  store/  policy/policy.yaml  cli.py
-backend/tests/          97 tests
+backend/tests/          100 tests
 frontend/               React + Vite + Tailwind (src/), built UI (dist/)
 generator/              the synthetic world (spec.py), PDF + scan generation, ground truth
 data/                   master CSVs, 12 demo + 8 history invoices, expected/ ground truth

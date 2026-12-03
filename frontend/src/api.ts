@@ -70,7 +70,11 @@ export interface RunEvent {
 }
 
 export interface Person { name: string; title: string; roles: string[] }
-export interface Health { ok: boolean; runs: number; reader: string; providers: string[]; people: Person[]; policy_version: string; worker_busy: number }
+export interface Health { ok: boolean; runs: number; reader: string; providers: string[]; ai_available: boolean; people: Person[]; policy_version: string; worker_busy: number }
+
+/** 'llm' = AI reader, 'offline' = built-in reader (layout rules + Tesseract OCR). */
+export type ReaderChoice = 'llm' | 'offline'
+const withReader = (path: string, reader?: ReaderChoice) => reader ? `${path}?reader=${reader}` : path
 
 export interface DemoItem {
   id: string; file: string; scenario: string; scan: boolean; expected: Decision
@@ -96,12 +100,12 @@ export const api = {
   runs: () => http<RunSummary[]>('/api/runs'),
   run: (id: number) => http<RunDetail>(`/api/runs/${id}`),
   demo: () => http<DemoItem[]>('/api/demo'),
-  runDemo: (id: string) => post<{ id: number; file: string }>(`/api/demo/${id}/run`),
-  runAllDemo: () => post<{ id: number; file: string }[]>('/api/demo/run-all'),
-  upload: (files: File[]) => {
+  runDemo: (id: string, reader?: ReaderChoice) => post<{ id: number; file: string }>(withReader(`/api/demo/${id}/run`, reader)),
+  runAllDemo: (reader?: ReaderChoice) => post<{ id: number; file: string }[]>(withReader('/api/demo/run-all', reader)),
+  upload: (files: File[], reader?: ReaderChoice) => {
     const form = new FormData()
     files.forEach(f => form.append('files', f))
-    return http<{ id: number; file: string }[]>('/api/runs', { method: 'POST', body: form })
+    return http<{ id: number; file: string }[]>(withReader('/api/runs', reader), { method: 'POST', body: form })
   },
   act: (id: number, body: { action: string; po?: string; comment?: string; actor: string }) => post<unknown>(`/api/runs/${id}/actions`, body),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

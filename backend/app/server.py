@@ -75,8 +75,20 @@ class Worker:
 worker = Worker()
 
 
-def _job_process(conn, run_id: int, path: str, source: str):
-    return process(path, conn=conn, policy=load_policy(), run_id=run_id, source=source, actor="system")
+def _job_process(conn, run_id: int, path: str, source: str, reader: str | None = None):
+    return process(path, conn=conn, policy=load_policy(), run_id=run_id, source=source, actor="system", reader=reader)
+
+
+def _reader_choice(reader: str | None) -> str | None:
+    """The reader a person picked in the UI: 'llm' (AI) or 'offline' (built-in: layout rules + Tesseract OCR).
+    None or 'auto' keeps the server default (READER in the environment)."""
+    if reader in (None, "", "auto"):
+        return None
+    if reader not in ("llm", "offline"):
+        raise HTTPException(400, "reader must be 'llm', 'offline' or 'auto'")
+    if reader == "llm" and not configured_providers():
+        raise HTTPException(400, "No AI key is configured on this server, so only the built-in reader is available")
+    return reader
 
 
 def _job_reset(conn):
@@ -201,7 +213,8 @@ def health():
     mode = env("READER", "auto")
     effective = "llm" if (mode == "auto" and providers) or mode == "llm" else mode if mode != "auto" else "offline"
     people = [{"name": k, "title": v.get("title", ""), "roles": v.get("roles", [])} for k, v in load_policy().people.items()]
-    return {"ok": True, "runs": n, "reader": effective, "providers": providers, "people": people,
+    return {"ok": True, "runs": n, "reader": effective, "providers": providers, "ai_available": bool(providers),
+            "people": people,
             "policy_version": load_policy().version, "worker_busy": worker.busy}
 
 
@@ -289,7 +302,8 @@ MAX_PAGES = int(env("MAX_UPLOAD_PAGES", "5"))
 
 
 @app.post("/api/runs")
-async def upload(files: list[UploadFile] = File(...)):
+async def upload(files: list[UploadFile] = File(...), reader: str | None = None):
+    reader = _reader_choice(reader)
     if len(files) > MAX_FILES:
         raise HTTPException(400, f"Upload at most {MAX_FILES} invoices at a time")
     if worker.busy + len(files) > MAX_QUEUE:
@@ -318,7 +332,7 @@ async def upload(files: list[UploadFile] = File(...)):
             dest = UPLOAD_DIR / f"{int(time.time() * 1000)}_{name}"
             dest.write_bytes(data)
             run_id = create_run(conn, dest, source="upload", display_name=name)
-            worker.submit(_job_process, run_id, str(dest), "upload")
+            worker.submit(_job_process, run_id, str(dest), "upload", reader)
             created.append({"id": run_id, "file": name})
     finally:
         conn.close()
@@ -334,33 +348,35 @@ def demo():
         conn.close()
 
 
-def _queue_demo(conn, ids: list[str]) -> list[dict]:
+def _queue_demo(conn, ids: list[str], reader: str | None = None) -> list[dict]:
     created = []
     for demo_id in ids:
         path = DATA / "invoices" / f"{demo_id}.pdf"
         if not path.exists():
             raise HTTPException(404, f"No demo invoice {demo_id}")
         run_id = create_run(conn, path, source="demo")
-        worker.submit(_job_process, run_id, str(path), "demo")
+        worker.submit(_job_process, run_id, str(path), "demo", reader)
         created.append({"id": run_id, "file": path.name})
     return created
 
 
 @app.post("/api/demo/{demo_id}/run")
-def run_demo(demo_id: str):
+def run_demo(demo_id: str, reader: str | None = None):
+    reader = _reader_choice(reader)
     conn = db()
     try:
-        return _queue_demo(conn, [demo_id])[0]
+        return _queue_demo(conn, [demo_id], reader)[0]
     finally:
         conn.close()
 
 
 @app.post("/api/demo/run-all")
-def run_all_demo():
+def run_all_demo(reader: str | None = None):
+    reader = _reader_choice(reader)
     manifest = json.loads((DATA / "manifest.json").read_text())
     conn = db()
     try:
-        return _queue_demo(conn, [i["id"] for i in manifest["corpus"]])
+        return _queue_demo(conn, [i["id"] for i in manifest["corpus"]], reader)
     finally:
         conn.close()
 

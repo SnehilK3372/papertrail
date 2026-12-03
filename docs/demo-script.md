@@ -24,12 +24,15 @@ The video runs two invoices live, number 1 (clean) and number 7 (phone photo). T
 lists and the dashboard look like a working week.
 
 - [ ] Open the live link. The top right says **Meera, AP clerk**; switch to her if not.
+- [ ] Pick the reader with **Reader** in the top bar: **AI (Gemini)** if it answers quickly today (run one invoice to
+  check), otherwise **Built-in (Tesseract)**. The published accuracy numbers are for the built-in reader.
 - [ ] On the Invoices page, click **Reset demo**, then click it again to confirm. Only the 8 history invoices remain.
 - [ ] In a terminal, run the other ten (about 15 seconds):
 
 ```bash
 BASE=https://54-234-213-104.sslip.io      # or http://localhost:8000 for a laptop copy
-for id in 02_happy_nimbus 03_brightclean_nov 04_ergoform_a 05_ergoform_b 06_ergoform_c 08_brightclean_oct_resend 09_apex_newbank 10_nimbus_no_number 11_apex_short_receipt 12_ergoform_quotation; do curl -s -X POST $BASE/api/demo/$id/run > /dev/null; done
+READER=offline                            # or llm, to match the Reader you picked
+for id in 02_happy_nimbus 03_brightclean_nov 04_ergoform_a 05_ergoform_b 06_ergoform_c 08_brightclean_oct_resend 09_apex_newbank 10_nimbus_no_number 11_apex_short_receipt 12_ergoform_quotation; do curl -s -X POST "$BASE/api/demo/$id/run?reader=$READER" > /dev/null; done
 ```
 
 - [ ] Refresh the page. The bar in the **Demo invoices** panel shows 10 of 12 run, with gaps at 1 and 7.
@@ -45,9 +48,9 @@ Seven scenes, about 650 spoken words.
 
 ### 0:00–0:25 · Open
 
-- Start on **Invoices**. Rest the mouse on the reader pill in the top bar.
+- Start on **Invoices**. Rest the mouse on **Reader** in the top bar.
 
-> "Hi, I'm [your name]. This is PaperTrail, an accounts-payable agent, running live on AWS. Today an AP clerk opens every vendor invoice, finds the PO, checks the goods arrived, checks the GST, watches for duplicates and fraud, and keys it into the ERP. PaperTrail does that in about a second, or a few seconds for a phone scan. It's built on one rule: AI reads, rules decide, people handle the exceptions."
+> "Hi, I'm [your name]. This is PaperTrail, an accounts-payable agent, running live on AWS. Today an AP clerk opens every vendor invoice, finds the PO, checks the goods arrived, checks the GST, watches for duplicates and fraud, and keys it into the ERP. PaperTrail does that in about a second, or a few seconds for a phone scan. Up here I choose who reads the invoice: an AI model, or a built-in reader with Tesseract OCR that needs no network at all. It's built on one rule: AI reads, rules decide, people handle the exceptions."
 
 ### 0:25–1:20 · A clean invoice, run live
 
@@ -111,7 +114,7 @@ Seven scenes, about 650 spoken words.
 
 - Click **Invoices**.
 
-> "Under the hood: Python and FastAPI, a React front end, Claude or Gemini to read with a built-in OCR reader as the fallback, and plain rules for every decision. On the test set it gets all 12 demo decisions and all 390 fields right, with 97 automated tests that run on every push. The link and the code are in my submission. AI reads, rules decide, people handle the exceptions. Thanks for watching."
+> "Under the hood: Python and FastAPI, a React front end, Claude or Gemini to read with a built-in OCR reader as the fallback, and plain rules for every decision. On the test set it gets all 12 demo decisions and all 390 fields right, with 100 automated tests that run on every push. The link and the code are in my submission. AI reads, rules decide, people handle the exceptions. Thanks for watching."
 
 With the AI reader on, the PO scores in the phone-photo scene can differ slightly from 0.98 and 0.44. Read whatever
 the screen shows.
@@ -124,7 +127,7 @@ front of them. Each click opens the run; click **Invoices** in the breadcrumb to
 
 | Minute | On screen | The point to make |
 | --- | --- | --- |
-| 0–1 | Invoices page, reader pill and user switch in the top bar | AI reads, rules decide, people handle the exceptions. The pill says which reader is on; the switch shows who is acting. |
+| 0–1 | Invoices page, **Reader** toggle and user switch in the top bar | AI reads, rules decide, people handle the exceptions. Reader picks AI or built-in OCR for new invoices; each run is tagged with the reader that read it. The switch shows who is acting. |
 | 1–2 | Run 1, **A clean invoice** | Eight stages; every value found on the page (highlights); 22 checks pass; the policy version is on the decision. |
 | 2–3 | Run 2, **Laptop priced a little above the PO** | Approved with a note: +0.80% is inside the 1% auto band, which is one line in `policy.yaml`. |
 | 3–4 | Run 3, **Same amount as last month** | Same amount and lines as October but a different service month, so it's recurring, not a duplicate. |
@@ -135,7 +138,7 @@ front of them. Each click opens the run; click **Invoices** in the breadcrumb to
 | 9–10 | Runs 10, 11, 12 | No invoice number: held, vendor email drafted (**Email draft** tab). Billed 50, received 40: sent to the warehouse. A quotation: rejected, nothing to pay. |
 | 10–10.5 | Drag `data/seed_history/S01_apex_aug.pdf` onto the drop area | The exact file of an August invoice: caught by its fingerprint and rejected in milliseconds, every other stage skipped. |
 | 10.5–11.5 | **Dashboard**, then **Policy** → **Manager sign-off above ₹1 lakh** | Money kept from being paid, open items by owner. The what-if: 7 of 21 decisions would change and touchless approvals drop from 57% to 24%, replayed in about 40 ms. Click **Undo edits** afterwards. |
-| 11.5–12 | GitHub repo: README, green CI badge, `eval/report.md` | 12/12 decisions, 390/390 fields, 97 tests, CI on every push. Trade-offs are in `docs/decisions.md`. |
+| 11.5–12 | GitHub repo: README, green CI badge, `eval/report.md` | 12/12 decisions, 390/390 fields, 100 tests, CI on every push. Trade-offs are in `docs/decisions.md`. |
 
 The what-if figures come from a rehearsal of exactly this order. Releasing run 9 removes it from the money kept from
 being paid, so the dark green tile reads about ₹2.33 L here, not the ₹4.03 L of the video.
@@ -154,7 +157,7 @@ being paid, so the dark green tile reads about ₹2.33 L here, not the ₹4.03 L
 | No buttons on an open invoice, just a grey note | It belongs to another role. Switch user at the top right (Arjun for bank holds and invoices above the approval limit) |
 | Someone else's runs are on the live link | It's a shared demo. Reset demo twice before you start |
 | The phone photo takes a few seconds on Read | Normal: OCR takes about 3 seconds. Keep talking |
-| Slip says "AI reader unavailable → built-in reader" | The key, quota or daily cap stopped the AI call and the run fell back by itself. Call it out as a feature |
+| Slip says "AI reader unavailable (... 503 ... high demand) → built-in reader" | The AI model was busy or slow; PaperTrail retried, tried a second model, then fell back to the built-in reader by itself. Call it out as a feature, or switch **Reader** to **Built-in (Tesseract)** for the rest of the take |
 | No yellow highlights on the page | The **Highlights** box is unticked, or **Show the original scan** is on |
 | The page looks out of date | Hard refresh: Ctrl+Shift+R |
 | A what-if result is showing and you want another | Click **Undo edits**; the preset cards come back |
@@ -169,9 +172,10 @@ replayed under a changed policy.
 its position; that's where the highlights come from. Unverified critical fields send the invoice to review. If the
 totals don't add up, the model gets one targeted re-read, and that's it.
 
-**What if the AI provider is down, slow or wrong?** Claude first, Gemini as backup, then the built-in reader, all
-automatic. A reply that doesn't fit the schema also falls back. Reads are cached by file fingerprint, and paid reads
-are capped per day.
+**What if the AI provider is down, slow or wrong?** Each call gives up after 20 seconds and retries once if the
+provider is busy, then tries a second Gemini model, then the other provider, then the built-in reader, all
+automatic. A reply that doesn't fit the schema also falls back. A person can also pick the built-in reader outright.
+Reads are cached by file fingerprint, and paid reads are capped per day.
 
 **How is a duplicate caught?** Four ways: the exact file fingerprint, the invoice number normalised per vendor (INV-87
 equals INV/26-27/0087), an amount-and-lines look-alike within a time window, and for services, a month that was
@@ -209,7 +213,7 @@ invoices, and approval chains by amount and cost centre.
 | --- | --- |
 | 12/12 | Demo decisions correct (20/20 including the 8 history invoices) |
 | 390/390 | Fields read correctly across the test set, built-in reader |
-| 97 | Automated tests, all passing, run by CI on every push |
+| 100 | Automated tests, all passing, run by CI on every push |
 | 8 | Stages: Intake, Read, Understand, Validate, Match, Risk & duplicates, Decide, Act |
 | 22 | Checks a clean invoice passes |
 | ~0.1 s / ~3 s | Time per digital invoice / per phone scan |

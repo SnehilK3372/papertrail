@@ -48,12 +48,31 @@ class LLMResult:
         return self.input_tokens + self.output_tokens
 
 
+RETRYABLE = {408, 429, 500, 502, 503, 504, 529}   # busy / overloaded / timeouts: worth one quick retry
+TIMEOUT = float(env("LLM_TIMEOUT_S", "20"))      # one slow call must not stall the queue for a minute
+
+
+def _post(client: httpx.Client, url: str, *, headers: dict, json_body: dict, label: str) -> httpx.Response:
+    """POST with one short retry on a busy or overloaded provider. A timeout is not retried: it raises LLMError
+    at once, so the caller can move on to the next model or reader."""
+    for attempt in (1, 2):
+        try:
+            r = client.post(url, headers=headers, json=json_body)
+        except httpx.TimeoutException as exc:
+            raise LLMError(f"{label}: timed out after {client.timeout.read or TIMEOUT:g} s") from exc
+        if r.status_code in RETRYABLE and attempt == 1:
+            time.sleep(1.5)
+            continue
+        return r
+    raise LLMError(f"{label}: no response")
+
+
 class AnthropicProvider:
     name = "anthropic"
     url = "https://api.anthropic.com/v1/messages"
 
-    def __init__(self, api_key: str, model: str, timeout: float = 60.0, transport: httpx.BaseTransport | None = None):
-        self.api_key, self.model, self.timeout, self.transport = api_key, model, timeout, transport
+    def __init__(self, api_key: str, model: str, timeout: float | None = None, transport: httpx.BaseTransport | None = None):
+        self.api_key, self.model, self.timeout, self.transport = api_key, model, timeout or TIMEOUT, transport
 
     def _content(self, parts: list[Part], prompt: str) -> list[dict]:
         content = []
@@ -79,10 +98,10 @@ class AnthropicProvider:
         }
         headers = {"x-api-key": self.api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
         with httpx.Client(timeout=self.timeout, transport=self.transport) as client:
-            r = client.post(self.url, headers=headers, json=body)
+            r = _post(client, self.url, headers=headers, json_body=body, label="anthropic")
             if r.status_code == 400 and "temperature" in r.text:   # some models fix temperature
                 body.pop("temperature")
-                r = client.post(self.url, headers=headers, json=body)
+                r = _post(client, self.url, headers=headers, json_body=body, label="anthropic")
         if r.status_code >= 400:
             raise LLMError(f"anthropic HTTP {r.status_code}: {r.text[:300]}")
         data = r.json()
@@ -94,13 +113,16 @@ class AnthropicProvider:
 
 
 class GeminiProvider:
+    """GEMINI_MODEL may list several models, comma-separated: when one is overloaded (503/429) or times out,
+    the next one is tried. The model that answered is recorded on the run."""
     name = "gemini"
 
-    def __init__(self, api_key: str, model: str, timeout: float = 60.0, transport: httpx.BaseTransport | None = None):
-        self.api_key, self.model, self.timeout, self.transport = api_key, model, timeout, transport
+    def __init__(self, api_key: str, model: str, timeout: float | None = None, transport: httpx.BaseTransport | None = None):
+        self.models = [m.strip() for m in model.split(",") if m.strip()]
+        self.model = self.models[0]
+        self.api_key, self.timeout, self.transport = api_key, timeout or TIMEOUT, transport
 
     def call(self, parts: list[Part], prompt: str) -> tuple[dict, int, int]:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         gparts = []
         for p in parts:
             if p.kind in ("pdf", "png"):
@@ -112,18 +134,30 @@ class GeminiProvider:
                                + json.dumps(EXTRACTION_SCHEMA)})
         body = {"contents": [{"role": "user", "parts": gparts}],
                 "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}
+        errors = []
         with httpx.Client(timeout=self.timeout, transport=self.transport) as client:
-            r = client.post(url, headers={"x-goog-api-key": self.api_key}, json=body)
-        if r.status_code >= 400:
-            raise LLMError(f"gemini HTTP {r.status_code}: {r.text[:300]}")
-        data = r.json()
-        try:
-            text = data["candidates"][0]["content"]["parts"][0]["text"]
-            parsed = json.loads(text)
-        except (KeyError, IndexError, json.JSONDecodeError) as exc:
-            raise LLMError(f"gemini: unreadable response ({exc})") from exc
-        usage = data.get("usageMetadata", {})
-        return parsed, int(usage.get("promptTokenCount", 0)), int(usage.get("candidatesTokenCount", 0))
+            for model in self.models:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                try:
+                    r = _post(client, url, headers={"x-goog-api-key": self.api_key}, json_body=body, label=f"gemini {model}")
+                except LLMError as exc:
+                    errors.append(str(exc))
+                    continue
+                if r.status_code in RETRYABLE:       # still busy after the retry: try the next model
+                    errors.append(f"gemini {model} HTTP {r.status_code}")
+                    continue
+                if r.status_code >= 400:
+                    raise LLMError(f"gemini {model} HTTP {r.status_code}: {r.text[:300]}")
+                data = r.json()
+                try:
+                    text = data["candidates"][0]["content"]["parts"][0]["text"]
+                    parsed = json.loads(text)
+                except (KeyError, IndexError, json.JSONDecodeError) as exc:
+                    raise LLMError(f"gemini: unreadable response ({exc})") from exc
+                self.model = model
+                usage = data.get("usageMetadata", {})
+                return parsed, int(usage.get("promptTokenCount", 0)), int(usage.get("candidatesTokenCount", 0))
+        raise LLMError("; ".join(errors) or "gemini: no model answered")
 
 
 def configured_providers() -> list:
@@ -132,7 +166,7 @@ def configured_providers() -> list:
     if env("ANTHROPIC_API_KEY"):
         providers.append(AnthropicProvider(env("ANTHROPIC_API_KEY"), env("ANTHROPIC_MODEL", "claude-sonnet-5-5")))
     if env("GEMINI_API_KEY"):
-        providers.append(GeminiProvider(env("GEMINI_API_KEY"), env("GEMINI_MODEL", "gemini-3.8-flash")))
+        providers.append(GeminiProvider(env("GEMINI_API_KEY"), env("GEMINI_MODEL", "gemini-3.8-flash,gemini-3.5-flash-lite")))
     if env("PRIMARY_PROVIDER") == "gemini":
         providers.sort(key=lambda p: p.name != "gemini")
     return providers
@@ -168,7 +202,8 @@ class LLMClient:
         return bool(self.providers) or self.replay_only
 
     def _key(self, cache_key: str, provider, prompt: str) -> Path:
-        h = hashlib.sha256(f"{cache_key}|{provider.name}|{provider.model}|{prompt}".encode()).hexdigest()[:24]
+        model_id = ",".join(getattr(provider, "models", [provider.model]))   # stable even when a fallback model answers
+        h = hashlib.sha256(f"{cache_key}|{provider.name}|{model_id}|{prompt}".encode()).hexdigest()[:24]
         return self.cache_dir / f"{h}.json"
 
     def extract(self, parts: list[Part], prompt: str, cache_key: str) -> LLMResult:
@@ -177,7 +212,7 @@ class LLMClient:
             path = self._key(cache_key, provider, prompt)
             if path.exists():
                 cached = json.loads(path.read_text())
-                return LLMResult(data=cached["data"], provider=provider.name, model=provider.model,
+                return LLMResult(data=cached["data"], provider=provider.name, model=cached.get("model", provider.model),
                                  input_tokens=cached.get("in", 0), output_tokens=cached.get("out", 0),
                                  from_cache=True, errors=errors)
             if self.replay_only:
@@ -193,7 +228,7 @@ class LLMClient:
                 continue
             latency = int((time.monotonic() - start) * 1000)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"data": data, "in": tin, "out": tout}))
+            path.write_text(json.dumps({"data": data, "in": tin, "out": tout, "model": provider.model}))
             return LLMResult(data=data, provider=provider.name, model=provider.model, input_tokens=tin,
                              output_tokens=tout, latency_ms=latency, errors=errors)
         raise LLMError("; ".join(errors) or "no LLM provider configured")

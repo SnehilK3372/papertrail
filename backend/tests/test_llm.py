@@ -112,3 +112,37 @@ def test_llm_outage_falls_back_to_offline_reader(db, tmp_path, monkeypatch):
     r = process(invoice("01_happy_apex"), conn=db, reader="llm")
     reader = db.execute("SELECT reader FROM runs WHERE id=?", (r["run_id"],)).fetchone()[0]
     assert reader == "offline" and r["decision"] == "APPROVED"
+
+
+def test_gemini_moves_to_the_next_model_when_one_is_overloaded(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.llm.client.time.sleep", lambda s: None)
+    seen = []
+
+    def handler(req: httpx.Request):
+        model = req.url.path.split("/models/")[1].split(":")[0]
+        seen.append(model)
+        if model == "busy-model":
+            return httpx.Response(503, json={"error": {"code": 503, "message": "This model is currently experiencing high demand"}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps({"total": 7})}]}}],
+                                         "usageMetadata": {}})
+
+    p = GeminiProvider("k", "busy-model, spare-model", transport=httpx.MockTransport(handler))
+    r = LLMClient(providers=[p], cache_dir=tmp_path).extract([Part("text", "x")], "p", cache_key="c")
+    assert seen == ["busy-model", "busy-model", "spare-model"]      # one retry, then the next model
+    assert r.data == {"total": 7} and r.model == "spare-model"
+
+
+def test_gemini_timeout_moves_on_without_waiting_twice(tmp_path):
+    seen = []
+
+    def handler(req: httpx.Request):
+        model = req.url.path.split("/models/")[1].split(":")[0]
+        seen.append(model)
+        if model == "slow-model":
+            raise httpx.ReadTimeout("slow", request=req)
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps({"total": 8})}]}}],
+                                         "usageMetadata": {}})
+
+    p = GeminiProvider("k", "slow-model,spare-model", transport=httpx.MockTransport(handler))
+    r = LLMClient(providers=[p], cache_dir=tmp_path).extract([Part("text", "x")], "p", cache_key="c")
+    assert seen == ["slow-model", "spare-model"] and r.data == {"total": 8}

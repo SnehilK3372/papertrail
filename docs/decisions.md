@@ -82,3 +82,9 @@ writer does all the writes; Postgres becomes worth it when there is more than on
 **19. Safe to put on the internet.** Uploads are checked (PDF only, size, page count, files per request, queue length),
 the UI route can't serve files outside the build, and `LLM_MAX_CALLS_PER_DAY` caps paid AI reads; past it, reads fall
 back to the built-in reader rather than failing.
+
+**20. The reader is a choice, and the AI never blocks the queue.** The top bar lets a person pick the AI reader or the
+built-in reader (layout rules + Tesseract OCR) for new invoices, and each run records which one read it. AI calls give
+up after 20 seconds (`LLM_TIMEOUT_S`), retry once when the provider says it is busy (429/503/529), then try the next
+model in `GEMINI_MODEL` (a comma-separated list), then the next provider, and finally fall back to the built-in reader.
+Because one worker processes invoices in order, a hung AI call would otherwise hold up every invoice behind it.

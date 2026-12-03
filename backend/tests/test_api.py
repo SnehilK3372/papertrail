@@ -139,6 +139,19 @@ def test_ui_route_never_serves_files_outside_the_build(client):
     assert not r.text.startswith("# PaperTrail")
 
 
+def test_reader_can_be_chosen_per_run(client):
+    assert client.get("/api/health").json()["ai_available"] is False
+    no_key = client.post("/api/demo/01_happy_apex/run?reader=llm")
+    assert no_key.status_code == 400 and "No AI key" in no_key.json()["detail"]
+    assert client.post("/api/demo/01_happy_apex/run?reader=magic").status_code == 400
+    ok = client.post("/api/demo/01_happy_apex/run?reader=offline")
+    assert ok.status_code == 200
+    deadline = time.time() + 30
+    while time.time() < deadline and client.get(f"/api/runs/{ok.json()['id']}").json()["run"]["status"] not in ("done", "error"):
+        time.sleep(0.2)
+    assert client.get(f"/api/runs/{ok.json()['id']}").json()["run"]["status"] == "done"
+
+
 def test_saved_policy_lives_in_the_data_folder_and_reset_restores_it(client):
     from app import policy as pol
     r = client.post("/api/policy/apply", json={"changes": {"tolerances.price_variance.auto_pct": 0.5}})

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import type { DemoItem, RunSummary } from '../api'
+import type { DemoItem, ReaderChoice, RunSummary } from '../api'
 import { api } from '../api'
 import { DecisionChip } from '../components/Stamp'
 import { DECISION_TONE, initials, inr } from '../format'
@@ -23,7 +23,7 @@ const DEMO_META: Record<string, { title: string; about: string; group?: 'chairs'
   '12_ergoform_quotation': { title: 'A quotation, not an invoice', about: 'The vendor sent a price quote to the invoices inbox.' },
 }
 
-export function InvoicesPage() {
+export function InvoicesPage({ reader }: { reader: ReaderChoice }) {
   const runs = useJson(() => api.runs(), [])
   const demo = useJson(() => api.demo(), [])
   const refresh = useDebounced(() => { runs.reload(); demo.reload() }, 300)
@@ -45,7 +45,7 @@ export function InvoicesPage() {
 
   return (
     <div className="space-y-6">
-      <DropZone />
+      <DropZone reader={reader} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_372px]">
         <section aria-label="Invoice log" className="panel overflow-hidden">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-3.5">
@@ -73,7 +73,7 @@ export function InvoicesPage() {
           )}
           {shown.length > 0 && <RunTable rows={shown} />}
         </section>
-        <DemoTray items={demo.data ?? []} onChange={refresh} />
+        <DemoTray items={demo.data ?? []} onChange={refresh} reader={reader} />
       </div>
     </div>
   )
@@ -105,7 +105,15 @@ function RunTable({ rows }: { rows: RunSummary[] }) {
                       {initials(r.vendor)}
                     </span>
                     <span className="min-w-0">
-                      <a href={`#/runs/${r.id}`} className="block truncate font-medium group-hover:text-violet-dark hover:underline" onClick={e => e.stopPropagation()}>{r.file}</a>
+                      <span className="flex items-center gap-1.5">
+                        <a href={`#/runs/${r.id}`} className="truncate font-medium group-hover:text-violet-dark hover:underline" onClick={e => e.stopPropagation()}>{r.file}</a>
+                        {r.reader && (
+                          <span title={r.reader.startsWith('llm') ? 'Read by the AI reader' : 'Read by the built-in reader (layout rules + Tesseract OCR)'}
+                            className={`shrink-0 rounded-full px-1.5 py-px text-[10.5px] font-semibold ${r.reader.startsWith('llm') ? 'bg-violet-soft text-violet-dark' : 'bg-rule-soft text-ink-3'}`}>
+                            {r.reader.startsWith('llm') ? 'AI' : 'Built-in'}
+                          </span>
+                        )}
+                      </span>
                       <span className="block truncate text-[12.5px] text-ink-2">
                         {r.vendor ?? (r.status === 'done' ? 'Unknown vendor' : '')}{r.is_seed && <span className="text-ink-3"> (history)</span>}
                       </span>
@@ -153,7 +161,7 @@ function TrayArt() {
   )
 }
 
-function DropZone() {
+function DropZone({ reader }: { reader: ReaderChoice }) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
   const [state, setState] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null })
@@ -162,7 +170,7 @@ function DropZone() {
     if (!files.length) { setState({ busy: false, error: 'Only PDF invoices can be processed.' }); return }
     setState({ busy: true, error: null })
     try {
-      const created = await api.upload(files)
+      const created = await api.upload(files, reader)
       setState({ busy: false, error: null })
       if (created.length === 1) go(`/runs/${created[0].id}`)
     } catch (e) {
@@ -178,6 +186,7 @@ function DropZone() {
       <div className="min-w-[220px] flex-1">
         <p className="text-[17px] font-semibold">{over ? 'Let go to drop them in the tray' : 'Drop invoice PDFs here'}</p>
         <p className="text-[13.5px] text-ink-2">Digital PDFs or phone scans. Each one is read, checked against its PO and goods receipt, and decided in seconds.</p>
+        <p className="mt-0.5 text-[12.5px] text-ink-3">Read with the {reader === 'llm' ? 'AI reader' : 'built-in reader (layout rules + Tesseract OCR)'}; change it with Reader in the top bar.</p>
         {state.error && <p role="alert" className="mt-1 text-[13px] text-reject-ink">{state.error}</p>}
       </div>
       <input ref={input} type="file" accept="application/pdf,.pdf" multiple className="sr-only" onChange={e => send(e.target.files)} />
@@ -189,7 +198,7 @@ function DropZone() {
   )
 }
 
-function DemoTray({ items, onChange }: { items: DemoItem[]; onChange: () => void }) {
+function DemoTray({ items, onChange, reader }: { items: DemoItem[]; onChange: () => void; reader: ReaderChoice }) {
   const [busy, setBusy] = useState<string | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -214,7 +223,7 @@ function DemoTray({ items, onChange }: { items: DemoItem[]; onChange: () => void
           </div>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={!!busy} onClick={() => act('all', api.runAllDemo)}
+          <button type="button" disabled={!!busy} onClick={() => act('all', () => api.runAllDemo(reader))}
             className="rounded-[6px] bg-white px-3 py-1.5 text-[13px] font-semibold text-ledger-dark hover:bg-violet-soft disabled:opacity-60">
             {busy === 'all' ? 'Queuing…' : 'Run all 12 in order'}
           </button>
@@ -251,7 +260,7 @@ function DemoTray({ items, onChange }: { items: DemoItem[]; onChange: () => void
                   </a>
                 )}
               </div>
-              <button type="button" disabled={!!busy} onClick={() => act(d.id, () => api.runDemo(d.id), r => go(`/runs/${(r as { id: number }).id}`))}
+              <button type="button" disabled={!!busy} onClick={() => act(d.id, () => api.runDemo(d.id, reader), r => go(`/runs/${(r as { id: number }).id}`))}
                 aria-label={`Run demo invoice ${i + 1}: ${meta?.title ?? d.file}`}
                 className="inline-flex items-center gap-1.5 rounded-[6px] border border-rule px-2.5 py-1 text-[13px] font-medium hover:border-violet hover:bg-violet-soft hover:text-violet-dark disabled:opacity-60">
                 <svg viewBox="0 0 10 10" className="size-2.5" aria-hidden><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" /></svg>
