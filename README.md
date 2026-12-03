@@ -8,6 +8,9 @@ and stamp one of four decisions. Every reason traces back to a highlighted spot 
 
 Built for the Zamp AI Solutions Analyst challenge (PS-1: invoice processing, from PDF to decision).
 
+**Live demo: https://54-234-213-104.sslip.io** (AWS EC2). It's one shared workspace, so you may see other visitors'
+runs; **Reset demo** on the Invoices page puts it back to the start.
+
 [![CI](https://github.com/SnehilK3372/papertrail/actions/workflows/ci.yml/badge.svg)](https://github.com/SnehilK3372/papertrail/actions/workflows/ci.yml)
 
 ![A phone-scanned invoice with no PO number: the evidence is highlighted on the straightened scan, the PO is inferred with scores, and Meera confirms it](docs/screenshots/run-scan-review.png)

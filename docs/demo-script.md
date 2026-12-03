@@ -5,7 +5,7 @@ Bullets are what your hands do; quoted lines are what you say. **Bold** words ar
 
 ## At a glance
 
-1. **Put it live** on an Ubuntu server: [deploy.md](deploy.md) (about 15 minutes, once).
+1. **Put it live** on an Ubuntu server: [deploy.md](deploy.md) (about 15 minutes, once). Live now at https://54-234-213-104.sslip.io.
 2. **Rehearse** the video script once on the live link.
 3. **Pre-flight** right before recording (below).
 4. **Record** the 5-minute video.
@@ -28,7 +28,7 @@ lists and the dashboard look like a working week.
 - [ ] In a terminal, run the other ten (about 15 seconds):
 
 ```bash
-BASE=https://<live-link>      # or http://localhost:8000 for a laptop copy
+BASE=https://54-234-213-104.sslip.io      # or http://localhost:8000 for a laptop copy
 for id in 02_happy_nimbus 03_brightclean_nov 04_ergoform_a 05_ergoform_b 06_ergoform_c 08_brightclean_oct_resend 09_apex_newbank 10_nimbus_no_number 11_apex_short_receipt 12_ergoform_quotation; do curl -s -X POST $BASE/api/demo/$id/run > /dev/null; done
 ```
 
