@@ -8,9 +8,7 @@ and stamp one of four decisions. Every reason traces back to a highlighted spot 
 
 Built for the Zamp AI Solutions Analyst challenge (PS-1: invoice processing, from PDF to decision).
 
-**Live demo:** LIVE_URL &nbsp;·&nbsp; **Code:** REPO_URL &nbsp;·&nbsp; ![CI](REPO_URL/actions/workflows/ci.yml/badge.svg)
-
-The live demo is shared: everyone sees the same invoices. **Reset demo** (Invoices page) puts it back to the start.
+[![CI](https://github.com/SnehilK3372/papertrail/actions/workflows/ci.yml/badge.svg)](https://github.com/SnehilK3372/papertrail/actions/workflows/ci.yml)
 
 ![A phone-scanned invoice with no PO number: the evidence is highlighted on the straightened scan, the PO is inferred with scores, and Meera confirms it](docs/screenshots/run-scan-review.png)
 
@@ -175,3 +173,5 @@ Dockerfile, docker-compose.yml, Makefile
   per-vendor reading hints), e-invoice IRN/QR verification, GSTR-2B reconciliation, TDS, and tax rule packs for other countries.
 
 All companies, GSTINs, people and bank accounts in this repo are fictional.
+
+Licensed under the Apache License 2.0 (see `LICENSE`).
