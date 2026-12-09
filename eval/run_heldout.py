@@ -173,8 +173,9 @@ def main():
             n = len(x["header"]) + len(x["lines"])
             extra = "  " + ", ".join(f"{k}({v[0]})" for k, v in x["kinds"].items()) if x["wrong"] else ""
             print(f"   {x['id']:28} {n - len(x['wrong']):>2}/{n}{extra}")
-    Path(args.out).write_text(render(results, manifest))
-    print(f"report → {Path(args.out).relative_to(ROOT)}")
+    out = Path(args.out).resolve()
+    out.write_text(render(results, manifest))
+    print(f"report → {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
 
 
 if __name__ == "__main__":
