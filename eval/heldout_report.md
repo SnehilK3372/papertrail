@@ -6,9 +6,11 @@ A wrong field is either **missed** (the reader returned nothing, so the invoice 
 
 | Reader | Field accuracy | Missed | Wrong value | Time |
 |---|---|---|---|---|
-| offline | **167/234 (71%)** | 59 | 8 | 7.6 s |
+| offline | **168/234 (72%)** | 59 | 7 | 7.8 s |
 
 For comparison, the offline reader scores 390/390 (100%) on the four layouts it was built for (`eval/report.md`).
+
+**History.** First run, before any reader change (commit 5ee1ccd): offline reader 167/234 fields (71%), 59 missed, 8 wrong values. Since then, one reader change was prompted by this set: an IFSC is now taken from a line labelled "IFSC" / "IFS Code" first, because the bare pattern also matched the word PHOTOGRAPHY in a line item. Numbers above include that fix, so they are no longer a fully clean held-out measurement. The next reader change made because of this set needs a fresh held-out set.
 
 ## Reader: offline
 
@@ -17,10 +19,10 @@ For comparison, the offline reader scores 390/390 (100%) on the four layouts it 
 | Layout | Invoices | Field accuracy |
 |---|---|---|
 | books | 3 | 41/57 (72%) |
-| freelance | 3 | 45/57 (79%) |
+| freelance | 3 | 46/57 (81%) |
 | letterhead | 3 | 42/60 (70%) |
 | stacked | 3 | 39/60 (65%) |
-| *all digital* | 8 | 118/159 (74%) |
+| *all digital* | 8 | 119/159 (75%) |
 | *all scan* | 4 | 49/75 (65%) |
 
 ### By field
@@ -39,7 +41,7 @@ For comparison, the offline reader scores 390/390 (100%) on the four layouts it 
 | igst | 12/12 (100%) | 0 | 0 |
 | total | 3/12 (25%) | 9 | 0 |
 | bank_account | 9/12 (75%) | 3 | 0 |
-| bank_ifsc | 10/12 (83%) | 0 | 2 |
+| bank_ifsc | 11/12 (92%) | 0 | 1 |
 | service_period | 9/12 (75%) | 3 | 0 |
 | line_count | 5/12 (42%) | 1 | 6 |
 | line quantity | 17/18 (94%) | 1 | 0 |
@@ -59,6 +61,6 @@ For comparison, the offline reader scores 390/390 (100%) on the four layouts it 
 | H07_grid_instruments | stacked | digital | 17/24 | invoice_number, invoice_date, po_reference, subtotal, total, bank_account | line_count |
 | H08_grid_amc | stacked | digital | 11/18 | invoice_number, invoice_date, po_reference, subtotal, total, bank_account | line_count |
 | H09_grid_meter_scan | stacked | scan | 11/18 | invoice_number, invoice_date, po_reference, subtotal, total, bank_account | line_count |
-| H10_agency_shoot | freelance | digital | 16/21 | invoice_number, po_reference, total, service_period | bank_ifsc |
+| H10_agency_shoot | freelance | digital | 17/21 | invoice_number, po_reference, total, service_period | - |
 | H11_agency_social | freelance | digital | 16/18 | invoice_number, total | - |
 | H12_agency_reel_scan | freelance | scan | 13/18 | invoice_number, po_reference, total, service_period | bank_ifsc |

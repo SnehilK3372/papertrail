@@ -73,3 +73,18 @@ def test_money_formats():
     assert fmt_western(D("158875.2")) == "158,875.20"
     assert words_indian(D("75638")) == "Rupees Seventy Five Thousand Six Hundred Thirty Eight Only"
     assert words_indian(D("158875.20")).endswith("and Twenty Paise Only")
+
+
+def test_ifsc_is_not_read_from_an_ordinary_word():
+    # "PHOTOGRAPHY" fits the bare IFSC pattern (PHOT + O + GRAPHY); the real code is on the labelled line
+    from app.read.offline_reader import find_ifsc
+    texts = ["Wedding photography - full day 998386 1 45,000.00 45,000.00",
+             "Pay to Example Bank, account 1234567890, IFSC EXMP0001234."]
+    assert find_ifsc(texts) == ("EXMP0001234", texts[1])
+
+
+def test_ifsc_label_wins_and_unlabelled_code_needs_a_digit():
+    from app.read.offline_reader import find_ifsc
+    assert find_ifsc(["Branch & IFS Code: Peenya & ABCD0PEENYA"])[0] == "ABCD0PEENYA"   # letters-only branch, labelled
+    assert find_ifsc(["CATALOGUE OF PHOTOGRAPHY"]) == (None, None)
+    assert find_ifsc(["Remit to HDFC0001234 quoting the invoice number"])[0] == "HDFC0001234"

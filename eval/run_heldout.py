@@ -35,6 +35,8 @@ from app.read.source import load  # noqa: E402
 from run_eval import field_scores  # noqa: E402
 
 HELDOUT = ROOT / "data" / "heldout"
+BASELINE = ("First run, before any reader change (commit 5ee1ccd): offline reader 167/234 fields (71%), "
+            "59 missed, 8 wrong values.")
 
 
 def raw_values(ex: InvoiceExtraction) -> dict:
@@ -109,7 +111,11 @@ def render(results: list[dict], manifest: dict) -> str:
         s = summarise(r)
         out.append(f"| {r['reader']} | **{_pct(s['ok'], s['n'])}** | {s['missed']} | {s['wrong']} | {r['seconds']} s |")
     out += ["", "For comparison, the offline reader scores 390/390 (100%) on the four layouts it was built for "
-                "(`eval/report.md`)."]
+                "(`eval/report.md`).", "",
+            f"**History.** {BASELINE} Since then, one reader change was prompted by this set: an IFSC is now taken "
+            "from a line labelled \"IFSC\" / \"IFS Code\" first, because the bare pattern also matched the word "
+            "PHOTOGRAPHY in a line item. Numbers above include that fix, so they are no longer a fully clean "
+            "held-out measurement. The next reader change made because of this set needs a fresh held-out set."]
     for r in results:
         rows = r["rows"]
         out += ["", f"## Reader: {r['reader']}", "", "### By layout", "",

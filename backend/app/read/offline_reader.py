@@ -65,6 +65,7 @@ TOTAL_LABELS = {
     "igst": re.compile(r"\bIGST\b", re.I),
     "total": re.compile(r"\b(grand\s*total|total\s*due|total\s*amount|invoice\s*total|amount\s*payable|total)\b", re.I),
 }
+IFSC_LABEL = re.compile(r"\bIFS(?:C|\s*code)\b", re.I)
 NOT_GRAND_TOTAL = re.compile(r"sub\s*-?\s*total|taxable|total\s*tax|tax\s*amount", re.I)
 
 
@@ -227,6 +228,24 @@ def _parse_row(text: str) -> LineItem | None:
                     amount=amount, tax_rate_pct=tax_rate, service_period=period)
 
 
+def find_ifsc(texts: list[str]) -> tuple[str | None, str | None]:
+    """Find the bank IFSC. A line with an "IFSC" / "IFS Code" label wins, taking the code after the label.
+    Without a label, a candidate needs a digit in its branch part: the bare pattern (4 letters, 0 or O,
+    6 characters) also fits ordinary words, e.g. PHOTOGRAPHY = PHOT + O + GRAPHY."""
+    for t in texts:
+        label = IFSC_LABEL.search(t)
+        if label:
+            hits = list(gst.IFSC_FIND.finditer(t.upper()))
+            hits.sort(key=lambda m: m.start() < label.end())        # codes after the label first
+            if hits:
+                return gst.normalize_ifsc(hits[0].group(0)), t
+    for t in texts:
+        for m in gst.IFSC_FIND.finditer(t.upper()):
+            if re.search(r"\d", m.group(0)[5:]):
+                return gst.normalize_ifsc(m.group(0)), t
+    return None, None
+
+
 def read(src: SourceDoc, buyer_gstin: str | None = None) -> InvoiceExtraction:
     page = _Page(src)
     lines = src.lines
@@ -359,12 +378,7 @@ def read(src: SourceDoc, buyer_gstin: str | None = None) -> InvoiceExtraction:
             acct, acct_quote = m.group(1).replace(" ", ""), t
             break
     add("bank_account_number", acct_quote)
-    ifsc, ifsc_quote = None, None
-    for t in texts:
-        m = gst.IFSC_FIND.search(t.upper())
-        if m:
-            ifsc, ifsc_quote = gst.normalize_ifsc(m.group(0)), t
-            break
+    ifsc, ifsc_quote = find_ifsc(texts)
     add("bank_ifsc", ifsc_quote)
 
     notes = [t for t in texts if re.match(r"^\s*(note|please\s+note)\b", t, re.I)]

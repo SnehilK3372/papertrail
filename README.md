@@ -54,7 +54,8 @@ to `.env` and add `ANTHROPIC_API_KEY` and/or `GEMINI_API_KEY`. The first configu
 **In the app:** the *Invoices* page has the twelve demo invoices. Click **Run** on one and you're taken to its live view.
 Recording the demo? Follow **[docs/demo-script.md](docs/demo-script.md)**: pre-flight, a timed 5-minute script, the live run order, and fallbacks.
 
-Other commands: `make test` (100 tests), `make eval` (accuracy report), `make robustness` (scan stress test),
+Other commands: `make test` (103 tests), `make eval` (accuracy report), `make eval-heldout` (accuracy on unseen layouts),
+`make robustness` (scan stress test),
 `make demo` (the whole corpus in the terminal), `make backup` (copy of the database) and `python -m app.cli --help`.
 
 ---
@@ -136,13 +137,18 @@ wrong GST type · blocked or unknown vendor · same file uploaded twice · proce
 |---|---|
 | Demo decisions, built-in reader (`make eval`) | **12/12**, and 20/20 including the history |
 | Field accuracy, built-in reader | 390/390 |
+| Field accuracy on **unseen layouts**, built-in reader (`make eval-heldout`) | 168/234 (72%) on 12 invoices from 4 new vendors and layouts, 4 of them scans. Of the 66 misses, 59 are blanks and 7 are wrong values ([report](eval/heldout_report.md)) |
 | Unseen re-scans of the phone-scan invoice (`make robustness`) | 20/20 read correctly; de-skew recovers the exact angle |
-| Automated tests (`make test`, also run by CI on every push) | 100 passing: rules, matching, decisions, pipeline, LLM path (mocked API), web API, roles, upload limits, simulator |
+| Automated tests (`make test`, also run by CI on every push) | 103 passing: rules, matching, decisions, pipeline, LLM path (mocked API), web API, roles, upload limits, simulator |
 | Time per invoice (built-in reader) | ~0.1 s digital, ~3 s scan |
 | LLM reader | Not part of the published numbers. Run `make eval` with a key in `.env`: it scores the LLM reader the same way, side by side |
 
-**A caveat:** the built-in reader was built against these four layouts, so 100% here says nothing about unseen
-vendors. That's the LLM reader's job, and the source-verification step guards both.
+**Unseen layouts.** The built-in reader was written against the four demo layouts, so its 100% there says little
+about new vendors. The held-out set measures that gap: 12 invoices in four layouts it never saw score 72% of fields.
+Most misses are blanks: an invoice number under "Invoice #" or "Ref:", a total under "Net Payable" or "Amount due".
+A blank stops the invoice for a person. The 7 wrong values are totals rows read as extra line items (6 invoices)
+and one OCR misread of a bank IFSC, which the bank-detail check then holds. This gap is why the LLM reader is the
+default when a key is set. To score the LLM reader on the same set, run `make eval-heldout` with a key in `.env`.
 
 ---
 
@@ -156,11 +162,11 @@ backend/app/
   pipeline/             stages, runner (events, fail-closed, human actions), simulate.py (policy replay)
   matching/             Hungarian line matching, subset-sum bundles, PO inference
   rules/  store/  policy/policy.yaml  cli.py
-backend/tests/          100 tests
+backend/tests/          103 tests
 frontend/               React + Vite + Tailwind (src/), built UI (dist/)
-generator/              the synthetic world (spec.py), PDF + scan generation, ground truth
-data/                   master CSVs, 12 demo + 8 history invoices, expected/ ground truth
-eval/                   run_eval.py, report.md
+generator/              the synthetic world (spec.py), PDF + scan generation, ground truth; heldout_spec.py + templates/heldout/
+data/                   master CSVs, 12 demo + 8 history invoices, expected/ ground truth, heldout/ (12 unseen-layout invoices)
+eval/                   run_eval.py, report.md, run_heldout.py, heldout_report.md
 docs/                   process-map.md, assumptions.md, decisions.md, deploy.md, demo-script.md, screenshots/
 deploy/                 ec2-setup.sh (Ubuntu + systemd + Caddy HTTPS), update.sh
 .github/workflows/      CI: tests, eval, UI build, Docker image smoke test
@@ -170,10 +176,21 @@ Dockerfile, docker-compose.yml, Makefile
 ## Limitations and next steps
 
 * Not handled yet: multi-page line tables, handwriting, credit notes and netting, multi-currency, multi-invoice PDFs.
+* The built-in reader misses labels it wasn't written for, and reads totals rows such as "Gross Value" or "Net Amount"
+  as extra line items ([held-out report](eval/heldout_report.md)). Fixing those against the held-out set would make it
+  no longer held out, so a fix needs a fresh set.
 * Demo users have no login; a real deployment would put single sign-on in front and map its groups to the roles in
   `policy.yaml`.
 * Next: ERP connectors instead of CSVs, email intake, a learning loop from reviewers' corrections (vendor aliases,
   per-vendor reading hints), e-invoice IRN/QR verification, GSTR-2B reconciliation, TDS, and tax rule packs for other countries.
+
+## How I built this
+
+I built PaperTrail with Claude Code as the implementer. I set the problem and the rules the design follows: the AI
+only reads the document; deterministic, tested rules make every decision; nothing is paid to bank details taken from
+an invoice; every decision shows the evidence it used. I also chose the edge cases it had to handle and deployed it.
+The design choices and their reasons are in [docs/decisions.md](docs/decisions.md). Commits made with Claude carry a
+`Co-Authored-By` line.
 
 All companies, GSTINs, people and bank accounts in this repo are fictional.
 
