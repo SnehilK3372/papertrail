@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Held-out layout A: accounting-software style. Invoice number sits under the title with a "#" and no
+     "Invoice No." label; "P.O.#" for the order; per-line tax is not printed; a "Balance Due" box at the top. -->
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Carlito", "DejaVu Sans", sans-serif; font-size: 10pt; color: #333; }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .org { font-size: 14pt; font-weight: 700; }
+  .small { font-size: 8.8pt; color: #555; line-height: 1.5; }
+  .title { font-size: 24pt; letter-spacing: 1px; text-align: right; }
+  .num { text-align: right; font-weight: 700; margin-top: 2px; }
+  .due { text-align: right; margin-top: 10px; font-size: 8.8pt; color: #555; }
+  .due b { display: block; font-size: 13pt; color: #111; }
+  .meta { margin-top: 18px; border-collapse: collapse; }
+  .meta td { padding: 2px 10px 2px 0; }
+  .meta td.k { text-align: right; color: #555; }
+  .billto { margin-top: 14px; }
+  table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  table.items th { background: #3c3d3a; color: #fff; font-weight: 400; padding: 6px; text-align: left; font-size: 9pt; }
+  table.items td { padding: 7px 6px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  .r { text-align: right; }
+  .sum { width: 44%; margin-left: 56%; border-collapse: collapse; margin-top: 6px; }
+  .sum td { padding: 4px 6px; }
+  .sum .b td { font-weight: 700; }
+  .sum .bd td { background: #f3f3f3; font-weight: 700; }
+  .notes { margin-top: 22px; font-size: 9pt; }
+  .notes h4 { margin: 0 0 4px 0; font-size: 9.5pt; }
+</style></head>
+<body>
+  <div class="row">
+    <div>
+      <div class="org">{{ v.legal_name }}</div>
+      <div class="small">{{ v.address }}<br>India<br>GSTIN {{ v.gstin }}<br>{{ v.email }}</div>
+    </div>
+    <div>
+      <div class="title">{{ inv.title }}</div>
+      <div class="num"># {{ inv.number or "" }}</div>
+      <div class="due">Balance Due<b>₹{{ t.total_str }}</b></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="billto small">
+      Bill To<br><b style="color:#111">{{ b.name }}</b><br>{{ b.address }}<br>GSTIN {{ b.gstin }}
+    </div>
+    <table class="meta">
+      <tr><td class="k">Invoice Date :</td><td>{{ inv.date_str }}</td></tr>
+      <tr><td class="k">Terms :</td><td>Net {{ v.payment_terms_days }}</td></tr>
+      <tr><td class="k">Due Date :</td><td>{{ inv.due_str }}</td></tr>
+      {% if inv.po_ref %}<tr><td class="k">P.O.# :</td><td>{{ inv.po_ref }}</td></tr>{% endif %}
+      <tr><td class="k">Place Of Supply :</td><td>{{ inv.place_of_supply }}</td></tr>
+    </table>
+  </div>
+
+  <table class="items">
+    <tr><th>#</th><th>Item &amp; Description</th><th>HSN/SAC</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>
+    {% for l in lines %}
+    <tr><td>{{ l.sn }}</td><td>{{ l.desc }}</td><td>{{ l.hsn }}</td><td class="r">{{ l.qty_str }} {{ l.uom|lower }}</td>
+        <td class="r">{{ l.rate_str }}</td><td class="r">{{ l.amount_str }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <table class="sum">
+    <tr><td class="r">Sub Total</td><td class="r">{{ t.subtotal_str }}</td></tr>
+    {% if t.intra %}
+    <tr><td class="r">CGST{{ t.rate_half }} ({{ t.rate_half }}%)</td><td class="r">{{ t.cgst_str }}</td></tr>
+    <tr><td class="r">SGST{{ t.rate_half }} ({{ t.rate_half }}%)</td><td class="r">{{ t.sgst_str }}</td></tr>
+    {% else %}
+    <tr><td class="r">IGST{{ t.rate }} ({{ t.rate }}%)</td><td class="r">{{ t.igst_str }}</td></tr>
+    {% endif %}
+    <tr class="b"><td class="r">Total</td><td class="r">₹{{ t.total_str }}</td></tr>
+    <tr class="bd"><td class="r">Balance Due</td><td class="r">₹{{ t.total_str }}</td></tr>
+  </table>
+  <div class="small" style="margin-top:6px">Total In Words: <i>{{ t.words }}</i></div>
+
+  <div class="notes">
+    <h4>Notes</h4>
+    {% if inv.note %}{{ inv.note }}<br>{% endif %}
+    Thanks for your business.
+    <h4 style="margin-top:12px">Payment Options</h4>
+    {{ bank.bank_name }} · Account Number: {{ bank.bank_account }} · IFSC: {{ bank.ifsc }}
+  </div>
+</body></html>

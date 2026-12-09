@@ -1,0 +1,39 @@
+{
+  "id": "H11_agency_social",
+  "file": "data/heldout/H11_agency_social.pdf",
+  "vendor_id": "H04",
+  "layout": "freelance",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Pixelgrain Studio LLP",
+    "vendor_gstin": "27AAPFP3398K1ZE",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "PG-1051",
+    "invoice_date": "2026-11-27",
+    "due_date": null,
+    "po_reference_raw": null,
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "33000.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "5940.00",
+    "total": "38940.00",
+    "bank_account_number": "10045678231",
+    "bank_ifsc": "IDFB0040101",
+    "notes": "Advance of Rs. 20,000 received on 02/11/2026 is not adjusted in this invoice.",
+    "line_items": [
+      {
+        "description": "Social media creatives, 12 posts",
+        "hsn_sac": "998361",
+        "quantity": "12",
+        "unit_price": "2750.00",
+        "amount": "33000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  }
+}

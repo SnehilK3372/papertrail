@@ -1,0 +1,78 @@
+{
+  "buyer_gstin": "29AAKCK4821M1Z0",
+  "buyer_name": "Kestrel Home Pvt. Ltd.",
+  "invoices": [
+    {
+      "id": "H01_books_licence",
+      "file": "data/heldout/H01_books_licence.pdf",
+      "layout": "books",
+      "scan": false
+    },
+    {
+      "id": "H02_books_seats",
+      "file": "data/heldout/H02_books_seats.pdf",
+      "layout": "books",
+      "scan": false
+    },
+    {
+      "id": "H03_books_support_scan",
+      "file": "data/heldout/H03_books_support_scan.pdf",
+      "layout": "books",
+      "scan": true
+    },
+    {
+      "id": "H04_letter_waterproofing",
+      "file": "data/heldout/H04_letter_waterproofing.pdf",
+      "layout": "letterhead",
+      "scan": false
+    },
+    {
+      "id": "H05_letter_painting_incl",
+      "file": "data/heldout/H05_letter_painting_incl.pdf",
+      "layout": "letterhead",
+      "scan": false
+    },
+    {
+      "id": "H06_letter_plumbing_scan",
+      "file": "data/heldout/H06_letter_plumbing_scan.pdf",
+      "layout": "letterhead",
+      "scan": true
+    },
+    {
+      "id": "H07_grid_instruments",
+      "file": "data/heldout/H07_grid_instruments.pdf",
+      "layout": "stacked",
+      "scan": false
+    },
+    {
+      "id": "H08_grid_amc",
+      "file": "data/heldout/H08_grid_amc.pdf",
+      "layout": "stacked",
+      "scan": false
+    },
+    {
+      "id": "H09_grid_meter_scan",
+      "file": "data/heldout/H09_grid_meter_scan.pdf",
+      "layout": "stacked",
+      "scan": true
+    },
+    {
+      "id": "H10_agency_shoot",
+      "file": "data/heldout/H10_agency_shoot.pdf",
+      "layout": "freelance",
+      "scan": false
+    },
+    {
+      "id": "H11_agency_social",
+      "file": "data/heldout/H11_agency_social.pdf",
+      "layout": "freelance",
+      "scan": false
+    },
+    {
+      "id": "H12_agency_reel_scan",
+      "file": "data/heldout/H12_agency_reel_scan.pdf",
+      "layout": "freelance",
+      "scan": true
+    }
+  ]
+}

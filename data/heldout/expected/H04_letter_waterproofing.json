@@ -1,0 +1,48 @@
+{
+  "id": "H04_letter_waterproofing",
+  "file": "data/heldout/H04_letter_waterproofing.pdf",
+  "vendor_id": "H02",
+  "layout": "letterhead",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Raghav and Sons Civil Contractors",
+    "vendor_gstin": "29AAJFR8812D1Z0",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "RSC/26-27/044",
+    "invoice_date": "2026-11-07",
+    "due_date": null,
+    "po_reference_raw": "4500012877",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "108500.00",
+    "cgst": "9765.00",
+    "sgst": "9765.00",
+    "igst": null,
+    "total": "128030.00",
+    "bank_account_number": "27390200001456",
+    "bank_ifsc": "BARB0JAYANA",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Repair of terrace waterproofing, 1,200 sq ft",
+        "hsn_sac": "995472",
+        "quantity": "1200",
+        "unit_price": "85.00",
+        "amount": "102000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "Removal of debris",
+        "hsn_sac": "995472",
+        "quantity": "1",
+        "unit_price": "6500.00",
+        "amount": "6500.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  }
+}

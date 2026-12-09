@@ -26,6 +26,8 @@ jobs:
         run: |
           PYTHONPATH=backend python eval/run_eval.py --reader offline | tee eval.txt
           grep -q "demo decisions 12/12" eval.txt
+      - name: Held-out eval (unseen layouts; reported, not gated)
+        run: PYTHONPATH=backend python eval/run_heldout.py --reader offline --out heldout.md
 
   frontend:
     name: UI build

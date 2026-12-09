@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Held-out layout D: a small agency's invoice from a web invoicing tool. "Invoice #", "Issue date" and "PO #"
+     in a right-hand block, US-style dates ("Nov 14, 2026"), a "Service / Hours / Rate / Amount" table and
+     "Amount due" as the last line. Western digit grouping. -->
+<style>
+  @page { size: A4; margin: 16mm 16mm; }
+  body { font-family: "DM Sans", "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #1f2933; }
+  .top { display: flex; justify-content: space-between; }
+  .logo { width: 40px; height: 40px; border-radius: 8px; background: {{ v.style.accent }}; }
+  .who { margin-top: 8px; font-weight: 700; font-size: 12pt; }
+  .muted { color: #616e7c; font-size: 8.8pt; line-height: 1.5; }
+  .hd { font-size: 22pt; font-weight: 700; color: {{ v.style.accent }}; text-align: right; }
+  .kv { border-collapse: collapse; margin-left: auto; margin-top: 6px; }
+  .kv td { padding: 2px 0 2px 14px; }
+  .kv td.k { color: #616e7c; }
+  .for { margin-top: 18px; }
+  table.items { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  table.items th { text-align: left; font-size: 8.5pt; color: #616e7c; padding: 6px; border-bottom: 1px solid #cbd2d9; }
+  table.items td { padding: 8px 6px; border-bottom: 1px solid #e4e7eb; vertical-align: top; }
+  .r { text-align: right; }
+  .sm { width: 40%; margin-left: 60%; border-collapse: collapse; margin-top: 8px; }
+  .sm td { padding: 4px 6px; }
+  .sm .big td { font-size: 12pt; font-weight: 700; color: {{ v.style.accent }}; border-top: 1px solid #cbd2d9; }
+  .pay { margin-top: 22px; }
+</style></head>
+<body>
+  <div class="top">
+    <div>
+      <div class="logo"></div>
+      <div class="who">{{ v.legal_name }}</div>
+      <div class="muted">{{ v.address }}<br>{{ v.email }} · {{ v.phone }}<br>GSTIN {{ v.gstin }}</div>
+    </div>
+    <div>
+      <div class="hd">Invoice</div>
+      <table class="kv">
+        <tr><td class="k">Invoice #</td><td>{{ inv.number or "" }}</td></tr>
+        <tr><td class="k">Issue date</td><td>{{ inv.date_str }}</td></tr>
+        <tr><td class="k">Due</td><td>{{ inv.due_str }}</td></tr>
+        {% if inv.po_ref %}<tr><td class="k">PO #</td><td>{{ inv.po_ref }}</td></tr>{% endif %}
+      </table>
+    </div>
+  </div>
+
+  <div class="for">
+    <div class="muted">For</div>
+    <b>{{ b.name }}</b>
+    <div class="muted">{{ b.address }}<br>GSTIN {{ b.gstin }}</div>
+  </div>
+
+  <table class="items">
+    <tr><th>Service</th><th>SAC</th><th class="r">Hours</th><th class="r">Rate</th><th class="r">Amount</th></tr>
+    {% for l in lines %}
+    <tr><td>{{ l.desc }}{% if l.period %}<div class="muted">{{ l.period }}</div>{% endif %}</td><td>{{ l.hsn }}</td>
+        <td class="r">{{ l.qty_str }}</td><td class="r">{{ l.rate_str }}</td><td class="r">{{ l.amount_str }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <table class="sm">
+    <tr><td>Subtotal</td><td class="r">{{ t.subtotal_str }}</td></tr>
+    {% if t.intra %}
+    <tr><td>CGST ({{ t.rate_half }}%)</td><td class="r">{{ t.cgst_str }}</td></tr>
+    <tr><td>SGST ({{ t.rate_half }}%)</td><td class="r">{{ t.sgst_str }}</td></tr>
+    {% else %}
+    <tr><td>IGST ({{ t.rate }}%)</td><td class="r">{{ t.igst_str }}</td></tr>
+    {% endif %}
+    <tr class="big"><td>Amount due</td><td class="r">₹{{ t.total_str }}</td></tr>
+  </table>
+
+  {% if inv.note %}<p>{{ inv.note }}</p>{% endif %}
+
+  <div class="pay muted">
+    Pay by bank transfer to {{ bank.bank_name }}, account {{ bank.bank_account }}, IFSC {{ bank.ifsc }}.
+  </div>
+</body></html>

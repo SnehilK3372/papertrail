@@ -1,0 +1,39 @@
+{
+  "id": "H03_books_support_scan",
+  "file": "data/heldout/H03_books_support_scan.pdf",
+  "vendor_id": "H01",
+  "layout": "books",
+  "scan": true,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Ledgerline Software Services Pvt. Ltd.",
+    "vendor_gstin": "29AAFCL6623R1ZQ",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "INV-000241",
+    "invoice_date": "2026-12-01",
+    "due_date": null,
+    "po_reference_raw": null,
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": "Dec 2026",
+    "subtotal": "12500.00",
+    "cgst": "1125.00",
+    "sgst": "1125.00",
+    "igst": null,
+    "total": "14750.00",
+    "bank_account_number": "917020045566123",
+    "bank_ifsc": "UTIB0000123",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Priority support plan, Dec 2026",
+        "hsn_sac": "998316",
+        "quantity": "1",
+        "unit_price": "12500.00",
+        "amount": "12500.00",
+        "tax_rate_pct": "18",
+        "service_period": "Dec 2026"
+      }
+    ]
+  }
+}

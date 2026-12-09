@@ -12,7 +12,7 @@ CLI := $(PY) -m app.cli
 HOST ?= 127.0.0.1
 PORT ?= 8000
 
-.PHONY: setup data reset demo eval test robustness clean serve ui dev docker backup
+.PHONY: setup data heldout reset demo eval eval-heldout test robustness clean serve ui dev docker backup
 
 $(VENV)/bin/python:
 	@$(PYTHON) -m venv $(VENV) || { echo; echo "Could not create $(VENV). On Ubuntu / WSL run:  sudo apt install -y python3-venv"; exit 1; }
@@ -38,6 +38,12 @@ demo: reset       ## run the 12 demo invoices in order, with the human confirm o
 
 eval: $(DEPS)     ## offline + oracle (+ llm if a key is set) -> eval/report.md
 	$(PY) eval/run_eval.py --all
+
+heldout: $(DEPS)  ## regenerate the 12 held-out invoices (unseen layouts) from generator/heldout_spec.py
+	$(PY) generator/make_heldout.py
+
+eval-heldout: $(DEPS) ## field accuracy on unseen layouts: offline (+ llm if a key is set) -> eval/heldout_report.md
+	$(PY) eval/run_heldout.py
 
 test: $(DEPS)
 	$(PY) -m pytest backend/tests -q

@@ -1,0 +1,39 @@
+{
+  "id": "H12_agency_reel_scan",
+  "file": "data/heldout/H12_agency_reel_scan.pdf",
+  "vendor_id": "H04",
+  "layout": "freelance",
+  "scan": true,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Pixelgrain Studio LLP",
+    "vendor_gstin": "27AAPFP3398K1ZE",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "PG-1060",
+    "invoice_date": "2026-12-05",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1125",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": "Dec 2026",
+    "subtotal": "42000.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "7560.00",
+    "total": "49560.00",
+    "bank_account_number": "10045678231",
+    "bank_ifsc": "IDFB0040101",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Video edit - 60 s product reel",
+        "hsn_sac": "998386",
+        "quantity": "10",
+        "unit_price": "4200.00",
+        "amount": "42000.00",
+        "tax_rate_pct": "18",
+        "service_period": "Dec 2026"
+      }
+    ]
+  }
+}
