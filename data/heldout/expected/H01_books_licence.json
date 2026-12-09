@@ -1,0 +1,48 @@
+{
+  "id": "H01_books_licence",
+  "file": "data/heldout/H01_books_licence.pdf",
+  "vendor_id": "H01",
+  "layout": "books",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Ledgerline Software Services Pvt. Ltd.",
+    "vendor_gstin": "29AAFCL6623R1ZQ",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "INV-000214",
+    "invoice_date": "2026-11-03",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1101",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "138000.00",
+    "cgst": "12420.00",
+    "sgst": "12420.00",
+    "igst": null,
+    "total": "162840.00",
+    "bank_account_number": "917020045566123",
+    "bank_ifsc": "UTIB0000123",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Annual licence - Ledgerline Cloud, 25 seats",
+        "hsn_sac": "997331",
+        "quantity": "25",
+        "unit_price": "4800.00",
+        "amount": "120000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "Onboarding workshop (1 day)",
+        "hsn_sac": "998393",
+        "quantity": "1",
+        "unit_price": "18000.00",
+        "amount": "18000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  }
+}

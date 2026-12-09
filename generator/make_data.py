@@ -121,7 +121,7 @@ def compute(inv, vendor, buyer):
                 intra=intra, incl=incl)
 
 
-def render(inv, vendor, buyer, calc, out_pdf: Path):
+def render(inv, vendor, buyer, calc, out_pdf: Path, env: Environment = TEMPLATES):
     style = vendor["style"]
     fmt = money_fmt(style["numbers"])
     d = date.fromisoformat(inv["date"])
@@ -155,9 +155,9 @@ def render(inv, vendor, buyer, calc, out_pdf: Path):
         due_str=(d + timedelta(days=vendor["payment_terms_days"])).strftime(style["date_fmt"]),
         po_ref=inv.get("po_ref"), note=inv.get("note"),
         period_label=inv.get("period") or "",
-        place_of_supply="Karnataka (29)",
+        place_of_supply="Karnataka (29)", incl=calc["incl"],
     )
-    html = TEMPLATES.get_template(f"{style['template']}.html").render(v=vendor, b=buyer, inv=ctx_inv, lines=ctx_lines,
+    html = env.get_template(f"{style['template']}.html").render(v=vendor, b=buyer, inv=ctx_inv, lines=ctx_lines,
                                                                      t=t, bank=bank)
     out_pdf.parent.mkdir(parents=True, exist_ok=True)
     HTML(string=html, base_url=str(ROOT)).write_pdf(out_pdf)

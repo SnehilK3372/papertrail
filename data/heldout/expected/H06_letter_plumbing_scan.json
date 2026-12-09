@@ -1,0 +1,48 @@
+{
+  "id": "H06_letter_plumbing_scan",
+  "file": "data/heldout/H06_letter_plumbing_scan.pdf",
+  "vendor_id": "H02",
+  "layout": "letterhead",
+  "scan": true,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Raghav and Sons Civil Contractors",
+    "vendor_gstin": "29AAJFR8812D1Z0",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "RSC/26-27/058",
+    "invoice_date": "2026-12-02",
+    "due_date": null,
+    "po_reference_raw": "4500012877",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "33600.00",
+    "cgst": "3024.00",
+    "sgst": "3024.00",
+    "igst": null,
+    "total": "39648.00",
+    "bank_account_number": "27390200001456",
+    "bank_ifsc": "BARB0JAYANA",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Plumbing repairs, 3rd floor washrooms",
+        "hsn_sac": "995465",
+        "quantity": "1",
+        "unit_price": "22000.00",
+        "amount": "22000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      },
+      {
+        "description": "Replacement of CP fittings",
+        "hsn_sac": "995465",
+        "quantity": "8",
+        "unit_price": "1450.00",
+        "amount": "11600.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  }
+}

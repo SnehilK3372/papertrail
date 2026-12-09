@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Held-out layout B: a contractor's typed letterhead. "Ref:" and "Dt." instead of Invoice No./Date, the PO is
+     quoted inside a "Sub:" sentence, totals say "Gross Value" / "Add: CGST" / "Net Payable". Serif, centred. -->
+<style>
+  @page { size: A4; margin: 18mm 18mm; }
+  body { font-family: "Crimson Text", "DejaVu Serif", serif; font-size: 11pt; color: #1a1a1a; }
+  .head { text-align: center; border-bottom: 1.5px double #1a1a1a; padding-bottom: 6px; }
+  .name { font-size: 18pt; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .addr { font-size: 9.5pt; }
+  .doc { text-align: center; margin: 12px 0 6px 0; font-weight: 700; text-decoration: underline; letter-spacing: 3px; }
+  .refline { display: flex; justify-content: space-between; margin-top: 8px; }
+  .to { margin-top: 12px; line-height: 1.35; }
+  .sub { margin-top: 10px; }
+  table.items { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  table.items th, table.items td { border: 1px solid #333; padding: 5px 6px; }
+  table.items th { font-weight: 700; }
+  .r { text-align: right; }
+  .words { margin-top: 8px; }
+  .bank { margin-top: 14px; font-size: 10pt; }
+  .sign { margin-top: 30px; text-align: right; }
+</style></head>
+<body>
+  <div class="head">
+    <div class="name">{{ v.legal_name }}</div>
+    <div class="addr">{{ v.address }} · Phone {{ v.phone }}<br>GSTIN : {{ v.gstin }}</div>
+  </div>
+  <div class="doc">{{ inv.kind_word|upper }}</div>
+
+  <div class="refline">
+    <div>Ref: {{ inv.number or "" }}</div>
+    <div>Dt. {{ inv.date_str }}</div>
+  </div>
+
+  <div class="to">
+    To,<br>The Accounts Department,<br>{{ b.name }},<br>{{ b.address }}<br>GSTIN : {{ b.gstin }}
+  </div>
+
+  <div class="sub">
+    <b>Sub:</b> {% if inv.period_label %}Bill for services for the month of {{ inv.period_label }}{% else %}Bill for supply{% endif %}{% if inv.po_ref %} against your order no. {{ inv.po_ref }}{% endif %}.
+  </div>
+  <p>Dear Sir / Madam,<br>We submit our bill as under{% if inv.incl %}. Rates are inclusive of GST{% endif %}:</p>
+
+  <table class="items">
+    <tr><th>Sl.</th><th>Description of Work</th><th>SAC</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Value</th></tr>
+    {% for l in lines %}
+    <tr><td>{{ l.sn }}</td><td>{{ l.desc }}</td><td>{{ l.hsn }}</td><td class="r">{{ l.qty_str }}</td><td class="r">{{ l.rate_str }}</td><td class="r">{{ l.amount_str }}</td></tr>
+    {% endfor %}
+    <tr><td></td><td colspan="4" class="r">Gross Value</td><td class="r">{{ t.subtotal_str }}</td></tr>
+    {% if t.intra %}
+    <tr><td></td><td colspan="4" class="r">Add: CGST @ {{ t.rate_half }}%</td><td class="r">{{ t.cgst_str }}</td></tr>
+    <tr><td></td><td colspan="4" class="r">Add: SGST @ {{ t.rate_half }}%</td><td class="r">{{ t.sgst_str }}</td></tr>
+    {% else %}
+    <tr><td></td><td colspan="4" class="r">Add: IGST @ {{ t.rate }}%</td><td class="r">{{ t.igst_str }}</td></tr>
+    {% endif %}
+    <tr><td></td><td colspan="4" class="r"><b>Net Payable</b></td><td class="r"><b>{{ t.total_str }}</b></td></tr>
+  </table>
+  <div class="words">(Rupees {{ t.words|replace("INR ", "")|replace("Rupees ", "") }})</div>
+
+  {% if inv.note %}<p>{{ inv.note }}</p>{% endif %}
+
+  <div class="bank">
+    Kindly release the payment by NEFT/RTGS to:<br>
+    Beneficiary: {{ v.legal_name }} · {{ bank.bank_name }}<br>
+    A/c No. {{ bank.bank_account }} · IFS Code {{ bank.ifsc }}
+  </div>
+
+  <div class="sign">Thanking you,<br>Yours faithfully,<br>for {{ v.legal_name }}<br><br><br>Partner</div>
+</body></html>

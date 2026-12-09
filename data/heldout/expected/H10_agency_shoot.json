@@ -1,0 +1,48 @@
+{
+  "id": "H10_agency_shoot",
+  "file": "data/heldout/H10_agency_shoot.pdf",
+  "vendor_id": "H04",
+  "layout": "freelance",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Pixelgrain Studio LLP",
+    "vendor_gstin": "27AAPFP3398K1ZE",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "PG-1043",
+    "invoice_date": "2026-11-12",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1125",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": "Nov 2026",
+    "subtotal": "92000.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "16560.00",
+    "total": "108560.00",
+    "bank_account_number": "10045678231",
+    "bank_ifsc": "IDFB0040101",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Product photography - catalogue shoot",
+        "hsn_sac": "998386",
+        "quantity": "16",
+        "unit_price": "3500.00",
+        "amount": "56000.00",
+        "tax_rate_pct": "18",
+        "service_period": "Nov 2026"
+      },
+      {
+        "description": "Retouching and colour correction",
+        "hsn_sac": "998386",
+        "quantity": "40",
+        "unit_price": "900.00",
+        "amount": "36000.00",
+        "tax_rate_pct": "18",
+        "service_period": "Nov 2026"
+      }
+    ]
+  }
+}

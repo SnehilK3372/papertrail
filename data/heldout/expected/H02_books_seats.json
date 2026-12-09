@@ -1,0 +1,39 @@
+{
+  "id": "H02_books_seats",
+  "file": "data/heldout/H02_books_seats.pdf",
+  "vendor_id": "H01",
+  "layout": "books",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Ledgerline Software Services Pvt. Ltd.",
+    "vendor_gstin": "29AAFCL6623R1ZQ",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "INV-000229",
+    "invoice_date": "2026-11-18",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1114",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "24000.00",
+    "cgst": "2160.00",
+    "sgst": "2160.00",
+    "igst": null,
+    "total": "28320.00",
+    "bank_account_number": "917020045566123",
+    "bank_ifsc": "UTIB0000123",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Additional seats - Ledgerline Cloud",
+        "hsn_sac": "997331",
+        "quantity": "5",
+        "unit_price": "4800.00",
+        "amount": "24000.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  }
+}

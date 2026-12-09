@@ -1,0 +1,39 @@
+{
+  "id": "H09_grid_meter_scan",
+  "file": "data/heldout/H09_grid_meter_scan.pdf",
+  "vendor_id": "H03",
+  "layout": "stacked",
+  "scan": true,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Northwind Lab Instruments Pvt. Ltd.",
+    "vendor_gstin": "24AACCN4471P1Z3",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "NLI/2026/0981",
+    "invoice_date": "2026-12-04",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1120",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": null,
+    "subtotal": "14250.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "2565.00",
+    "total": "16815.00",
+    "bank_account_number": "001263400005712",
+    "bank_ifsc": "YESB0000012",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Digital pH meter, benchtop",
+        "hsn_sac": "9027",
+        "quantity": "1",
+        "unit_price": "14250.00",
+        "amount": "14250.00",
+        "tax_rate_pct": "18",
+        "service_period": null
+      }
+    ]
+  }
+}

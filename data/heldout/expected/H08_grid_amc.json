@@ -1,0 +1,39 @@
+{
+  "id": "H08_grid_amc",
+  "file": "data/heldout/H08_grid_amc.pdf",
+  "vendor_id": "H03",
+  "layout": "stacked",
+  "scan": false,
+  "truth": {
+    "doc_type": "invoice",
+    "vendor_name": "Northwind Lab Instruments Pvt. Ltd.",
+    "vendor_gstin": "24AACCN4471P1Z3",
+    "buyer_gstin": "29AAKCK4821M1Z0",
+    "invoice_number": "NLI/2026/0947",
+    "invoice_date": "2026-11-24",
+    "due_date": null,
+    "po_reference_raw": "PO-2026-1131",
+    "currency": "INR",
+    "amounts_include_tax": false,
+    "service_period": "Nov 2026",
+    "subtotal": "8500.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "1530.00",
+    "total": "10030.00",
+    "bank_account_number": "001263400005712",
+    "bank_ifsc": "YESB0000012",
+    "notes": null,
+    "line_items": [
+      {
+        "description": "Annual maintenance contract - instruments, Nov 2026",
+        "hsn_sac": "998719",
+        "quantity": "1",
+        "unit_price": "8500.00",
+        "amount": "8500.00",
+        "tax_rate_pct": "18",
+        "service_period": "Nov 2026"
+      }
+    ]
+  }
+}
